@@ -7,20 +7,11 @@ import {
   type Result,
 } from '@zxing/library';
 
-export function Pdf417DetectZXing({
-  memberId,
-  onHash,
-}: Readonly<{
-  memberId: string;
-  onHash?: (hash: string) => void;
-}>) {
+export function Pdf417DetectZXing() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hit, setHit] = useState(false);
   const [raw, setRaw] = useState<string | null>(null);
-  const [saveMsg, setSaveMsg] = useState<string | null>(null);
-  const [apiResp, setApiResp] = useState<any>(null);
   const foundRef = useRef(false);
-  const postedRef = useRef(false);
 
   const hints = useMemo(() => {
     const h = new Map();
@@ -46,40 +37,16 @@ export function Pdf417DetectZXing({
       await v.play();
 
       // Continuous decode; stop after first detection
-      await reader.decodeFromVideoDevice(
-        null,
-        v,
-        async (result: Result | null) => {
-          if (!result || foundRef.current) return;
-          const text = result.getText?.() || '';
-          if (!text) return;
-
+      await reader.decodeFromVideoDevice(null, v, (result: Result | null) => {
+        if (!result || foundRef.current) return;
+        const text = result.getText?.() || '';
+        if (text) {
           foundRef.current = true;
           setHit(true);
-          setRaw(text);
+          setRaw(text); // <-- capture raw payload
           reader.reset(); // stop scanning
-
-          if (!postedRef.current) {
-            postedRef.current = true;
-            try {
-              setSaveMsg('Saving…');
-              const res = await fetch('/api/guest-id', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ memberId, rawData: text }),
-              });
-              const json = await res.json().catch(() => ({}));
-              setApiResp(json);
-              if (!res.ok) throw new Error(json?.error || 'Failed to save');
-              setSaveMsg('Saved (hash only).');
-              setApiResp(json);
-              if (json?.hash && onHash) onHash(json.hash); // <— notify parent
-            } catch (e: any) {
-              setSaveMsg(e?.message || 'Save error');
-            }
-          }
         }
-      );
+      });
     })().catch(console.error);
 
     return () => {
@@ -92,7 +59,7 @@ export function Pdf417DetectZXing({
       )?.getTracks();
       tracks?.forEach((t) => t.stop());
     };
-  }, [hints, memberId]);
+  }, [hints]);
 
   return (
     <div className="space-y-3">
@@ -104,29 +71,16 @@ export function Pdf417DetectZXing({
         muted
         width={400}
       />
-
       {hit && (
         <div className="p-2 mt-2 bg-green-100 text-green-800 rounded">
           ✅ PDF417 detected
         </div>
       )}
-
       {raw && (
         <div className="mt-2">
           <h3 className="text-sm font-medium mb-1">Raw PDF417 data</h3>
           <pre className="text-xs whitespace-pre-wrap break-all p-2 border rounded-md">
             {raw}
-          </pre>
-        </div>
-      )}
-
-      {saveMsg && <p className="text-xs text-gray-600">{saveMsg}</p>}
-
-      {apiResp && (
-        <div className="mt-2">
-          <h3 className="text-sm font-medium mb-1">API response</h3>
-          <pre className="text-xs whitespace-pre-wrap break-all p-2 border rounded-md">
-            {JSON.stringify(apiResp, null, 2)}
           </pre>
         </div>
       )}
