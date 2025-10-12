@@ -7,6 +7,33 @@ import {
   Result,
 } from '@zxing/library';
 import Tesseract from 'tesseract.js';
+// Add these helpers near the top of UnifiedIdScanner.tsx
+function isLikelyAAMVA(text: string) {
+  // Most US DL/ID PDF417 start with @ and contain ANSI/AAMVA header.
+  // Fallback to length guard if header isn't present (some jurisdictions differ).
+  if (!text) return false;
+  const header =
+    /(ANSI|AAMVA)\s*\d{6}[A-Z]{2}/.test(text) || text.startsWith('@');
+  const minLen = text.length >= 80; // typical AAMVA payloads are 100–400+ chars
+  return header || minLen;
+}
+
+function isLikelyMRZBlock(text: string) {
+  if (!text) return false;
+  const lines = text
+    .toUpperCase()
+    .split(/\n+/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const okChars = (s: string) => /^[A-Z0-9<]+$/.test(s);
+  // TD3 passport: 2 lines x 44 chars
+  if (lines.length === 2 && lines.every((l) => okChars(l) && l.length === 44))
+    return true;
+  // TD1 ID card: 3 lines x 30 chars
+  if (lines.length === 3 && lines.every((l) => okChars(l) && l.length === 30))
+    return true;
+  return false;
+}
 
 export type RawScan = { source: 'PDF417' | 'MRZ'; rawData: string };
 
@@ -50,10 +77,21 @@ export default function UnifiedIdScanner({
         ]);
         if (stop) return;
         const text = (res as any)?.text as string | undefined;
-        if (text) {
+
+        // after you get: const text = (res as any)?.text as string | undefined;
+        if (
+          text &&
+          isLikelyAAMVA(text) &&
+          (res as any)?.getBarcodeFormat?.() === BarcodeFormat.PDF_417
+        ) {
           onComplete?.({ source: 'PDF417', rawData: text });
           return;
         }
+
+        // if (text) {
+        //   onComplete?.({ source: 'PDF417', rawData: text });
+        //   return;
+        // }
         throw new Error('No PDF417 found');
       } catch {
         // Fallback to MRZ OCR
@@ -65,6 +103,9 @@ export default function UnifiedIdScanner({
           );
           if (!dataUrl) throw new Error('No frame');
           const mrzText = await ocrMrz(dataUrl);
+          if (!isLikelyMRZBlock(mrzText)) {
+            throw new Error('Not an MRZ block');
+          }
           onComplete?.({ source: 'MRZ', rawData: mrzText });
         } catch (err) {
           console.error(err);
