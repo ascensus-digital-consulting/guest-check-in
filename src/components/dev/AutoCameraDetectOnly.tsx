@@ -37,7 +37,6 @@ const formSchema = z.object({
 export function Pdf417DetectZXing() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hit, setHit] = useState(false);
-  const [saveMsg, setSaveMsg] = useState<string | null>(null);
   const foundRef = useRef(false);
   const postedRef = useRef(false);
 
@@ -98,7 +97,6 @@ export function Pdf417DetectZXing() {
           if (!postedRef.current) {
             postedRef.current = true;
             try {
-              setSaveMsg('Hashing…');
               const res = await fetch('/api/guest-id', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -111,9 +109,8 @@ export function Pdf417DetectZXing() {
 
               console.log('[TEST] API Response', json);
               if (!res.ok) throw new Error(json?.error || 'Failed to save');
-              setSaveMsg('Hashed.');
-            } catch (e: any) {
-              setSaveMsg(e?.message || 'Save error');
+            } catch (error: any) {
+              console.error(error?.message || 'Save error');
             }
           }
         }
@@ -212,47 +209,7 @@ export function Pdf417DetectZXing() {
             </div>
           </form>
         </Form>
-
-        // <Form>
-        //   <form>
-        //     <div className="p-2 mt-2 bg-green-100 text-green-800 rounded">
-        //       ✅ PDF417 detected
-        //     </div>
-        //     <input
-        //       type="text"
-        //       readOnly
-        //       value={firstName}
-        //       placeholder="First name"
-        //       className="w-full"
-        //     />
-        //     <input
-        //       type="text"
-        //       readOnly
-        //       value={lastName}
-        //       placeholder="Last name"
-        //       className="w-full"
-        //     />
-        //     <input
-        //       type="text"
-        //       readOnly
-        //       value={hash}
-        //       placeholder="Hash"
-        //       className="w-full"
-        //     />
-        //   </form>
-        // </Form>
       )}
-
-      {/* {saveMsg && <p className="text-xs text-gray-600">{saveMsg}</p>} */}
-      {/* 
-      {apiResp && (
-        <div className="mt-2">
-          <h3 className="text-sm font-medium mb-1">API response</h3>
-          <pre className="text-xs whitespace-pre-wrap break-all p-2 border rounded-md">
-            {JSON.stringify(apiResp, null, 2)}
-          </pre>
-        </div>
-      )} */}
     </div>
   );
 }
