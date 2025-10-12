@@ -7,6 +7,7 @@ create table if not exists guest_checkins (
   last_name     text        not null,
   member_id     text        not null,
   hash          text        not null check (hash ~ '^[0-9a-f]{64}$'),
+  waiver_acceptance_date timestamptz,
   check_in_time timestamptz not null default now()
 );
 

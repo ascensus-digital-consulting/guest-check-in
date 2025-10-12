@@ -9,12 +9,13 @@ datasource db {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model guest_checkins {
-  id            String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  first_name    String
-  last_name     String
-  member_id     String
-  hash          String
-  check_in_time DateTime @default(now()) @db.Timestamptz(6)
+  id                     String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  first_name             String
+  last_name              String
+  member_id              String
+  hash                   String
+  waiver_acceptance_date DateTime? @db.Timestamptz(6)
+  check_in_time          DateTime  @default(now()) @db.Timestamptz(6)
 
   @@index([hash])
   @@index([member_id], map: "guest_checkins_member_idx")

@@ -261,7 +261,7 @@ async function persistGuestCheckin({
   memberId: string;
   hash: string;
 }) {
-  const res = await fetch('/api/guest-checkin', {
+  const res = await fetch('/api/checkin', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ firstName, lastName, memberId, hash }),
