@@ -1,77 +1,69 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  BrowserMultiFormatReader,
-  BarcodeFormat,
-  DecodeHintType,
-  type Result,
-} from '@zxing/library';
+import { useEffect, useRef, useState } from 'react';
 
-export function Pdf417DetectZXing() {
+export default function AutoCameraDetectOnly() {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [hit, setHit] = useState(false);
-  const foundRef = useRef(false);
-
-  const hints = useMemo(() => {
-    const h = new Map();
-    h.set(DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.PDF_417]);
-    h.set(DecodeHintType.TRY_HARDER, true);
-    return h;
-  }, []);
+  const [detected, setDetected] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
-    const reader = new BrowserMultiFormatReader(hints);
-
+    let stop = false;
     (async () => {
+      // start camera
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1920 }, height: { ideal: 1080 } },
+        video: { facingMode: { ideal: 'environment' } }, // rear camera on iPhone/iPad
         audio: false,
       });
-      if (cancelled || !videoRef.current) return;
+      if (stop || !videoRef.current) return;
       const v = videoRef.current;
       v.muted = true;
       v.setAttribute('playsinline', 'true');
       v.srcObject = stream;
       await v.play();
 
-      // Continuous decode; stop after first detection
-      await reader.decodeFromVideoDevice(null, v, (result: Result | null) => {
-        console.log(result);
-        if (!result || foundRef.current) return;
-        const text = result.getText();
-        if (text) {
-          foundRef.current = true;
-          setHit(true);
-          reader.reset(); // stops decoding
-        }
+      // native detector (assumes pdf417 support on iOS Safari / modern Chrome)
+      const detector = new (window as any).BarcodeDetector({
+        formats: ['pdf417'],
       });
-    })().catch(console.error);
 
+      const tick = async () => {
+        if (stop || !videoRef.current || detected) return;
+        if (videoRef.current.readyState >= 2) {
+          try {
+            const codes = await detector.detect(videoRef.current);
+            if (
+              codes?.some(
+                (c: any) => (c.format || '').toLowerCase() === 'pdf417'
+              )
+            ) {
+              setDetected(true);
+              return; // stop polling
+            }
+          } catch {
+            /* ignore and keep polling */
+          }
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    })();
+
+    // prototype: no stream cleanup (always-on)
     return () => {
-      cancelled = true;
-      try {
-        reader.reset();
-      } catch {}
-      const tracks = (
-        videoRef.current?.srcObject as MediaStream | null
-      )?.getTracks();
-      tracks?.forEach((t) => t.stop());
+      stop = true;
     };
-  }, [hints]);
+  }, [detected]);
 
   return (
-    <div>
+    <div className="space-y-2">
       <video
         ref={videoRef}
-        className="w-full h-64 bg-black"
+        className="w-full h-64 bg-black object-cover"
         autoPlay
         playsInline
         muted
-        width={400}
       />
-      {hit && (
-        <div className="p-2 mt-2 bg-green-100 text-green-800 rounded">
+      {detected && (
+        <div className="p-3 bg-green-100 text-green-800 rounded text-center">
           ✅ PDF417 detected
         </div>
       )}

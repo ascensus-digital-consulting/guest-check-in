@@ -1,6 +1,5 @@
-// src/app/dev/barcode-detect/page.tsx
-import { Pdf417DetectZXing } from '@/src/components/dev/AutoCameraDetectOnly';
-
+// src/app/dev/detect-min/page.tsx
+import AutoCameraDetectOnly from '@/src/components/dev/AutoCameraDetectOnly';
 export default function Page() {
-  return <Pdf417DetectZXing />;
+  return <AutoCameraDetectOnly />;
 }
