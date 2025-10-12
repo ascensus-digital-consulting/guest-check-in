@@ -7,7 +7,13 @@ import {
   type Result,
 } from '@zxing/library';
 
-export function Pdf417DetectZXing({ memberId }: { memberId: string }) {
+export function Pdf417DetectZXing({
+  memberId,
+  onHash,
+}: Readonly<{
+  memberId: string;
+  onHash?: (hash: string) => void;
+}>) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hit, setHit] = useState(false);
   const [raw, setRaw] = useState<string | null>(null);
@@ -66,6 +72,8 @@ export function Pdf417DetectZXing({ memberId }: { memberId: string }) {
               setApiResp(json);
               if (!res.ok) throw new Error(json?.error || 'Failed to save');
               setSaveMsg('Saved (hash only).');
+              setApiResp(json);
+              if (json?.hash && onHash) onHash(json.hash); // <— notify parent
             } catch (e: any) {
               setSaveMsg(e?.message || 'Save error');
             }
