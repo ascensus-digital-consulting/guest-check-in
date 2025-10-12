@@ -28,7 +28,13 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "next.config.mjs"
+    "next.config.mjs",
+    "src/app/dev/pdf417/page.tsx.disable",
+    "src/components/dev/PDF417RawScanner.tsx.disable",
+    "src/components/dev/AutoCameraWithFrame.tsx.disable",
+    "src/components/dev/AutoCameraPdf417.tsx.disable",
+    "src/app/dev/auto-camera-frame/page.tsx.disable",
+    "src/app/dev/pdf417-auto/page.tsx.disable"
   ],
   "exclude": ["node_modules"]
 }
