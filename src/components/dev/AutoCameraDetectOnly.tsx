@@ -143,7 +143,16 @@ export function Pdf417DetectZXing() {
 
       {hit && (
         <Form {...form}>
-          <form onSubmit={form.handleSubmit((d) => console.log(d))}>
+          <form
+            onSubmit={form.handleSubmit(async (data) => {
+              await persistGuestCheckin({
+                firstName: data.firstName,
+                lastName: data.lastName,
+                memberId: data.memberId,
+                hash: data.hash,
+              });
+            })}
+          >
             <div>
               <FormField
                 control={form.control}
@@ -240,3 +249,29 @@ const get = (code: string, raw: string) => {
   const m = re.exec(raw);
   return m ? m[1].trim() : null;
 };
+
+async function persistGuestCheckin({
+  firstName,
+  lastName,
+  memberId,
+  hash,
+}: {
+  firstName: string;
+  lastName: string;
+  memberId: string;
+  hash: string;
+}) {
+  const res = await fetch('/api/guest-checkin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ firstName, lastName, memberId, hash }),
+  });
+
+  if (!res.ok) {
+    const { error } = await res.json().catch(() => ({}));
+    throw new Error(error || 'Failed to persist guest check-in');
+  }
+
+  const data = await res.json();
+  return data; // { ok: true, guest: { ...record } }
+}
