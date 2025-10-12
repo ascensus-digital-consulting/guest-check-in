@@ -1,27 +1,16 @@
--- Minimal prototype schema: ONE table, no RLS, no triggers, no views.
-create extension if not exists "pgcrypto";
+DROP SCHEMA IF EXISTS public CASCADE;
+CREATE SCHEMA public;
 
-create table if not exists public.guests (
-  id                  uuid primary key default gen_random_uuid(),
-  created_at          timestamptz not null default now(),
-
-  first_name          text not null default 'Unknown',
-  last_name           text not null default 'Unknown',
-  host_member_number  text not null,
-
-  -- salted sha256 of the raw scan string
-  id_hash             text not null,
-  -- store a short prefix for fast lookups when re-scanning
-  id_hash_prefix      text not null,
-
-  -- OPTIONAL: let your prototype mark waiver status without another table
-  last_waiver_signed_at timestamptz,
-  waiver_valid_until    timestamptz
+create table if not exists guest_checkins (
+  id            uuid        primary key default uuid_generate_v4(),
+  first_name    text        not null,
+  last_name     text        not null,
+  member_id     text        not null,
+  hash          text        not null check (hash ~ '^[0-9a-f]{64}$'),
+  check_in_time timestamptz not null default now()
 );
 
--- Fast “same doc under same host” upsert/lookup
-create unique index if not exists guests_host_prefix_uniq
-  on public.guests (host_member_number, id_hash_prefix);
-
-create index if not exists guests_created_at_idx
-  on public.guests (created_at desc);
+-- Optional but useful indexes
+create index if not exists guest_checkins_hash_idx on guest_checkins (hash);
+create index if not exists guest_checkins_member_idx on guest_checkins (member_id);
+create index if not exists guest_checkins_time_idx on guest_checkins (check_in_time desc);
