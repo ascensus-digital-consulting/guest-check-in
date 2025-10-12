@@ -10,6 +10,7 @@ import {
 export function Pdf417DetectZXing() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hit, setHit] = useState(false);
+  const [raw, setRaw] = useState<string | null>(null);
   const foundRef = useRef(false);
 
   const hints = useMemo(() => {
@@ -37,13 +38,13 @@ export function Pdf417DetectZXing() {
 
       // Continuous decode; stop after first detection
       await reader.decodeFromVideoDevice(null, v, (result: Result | null) => {
-        console.log(result);
         if (!result || foundRef.current) return;
-        const text = result.getText();
+        const text = result.getText?.() || '';
         if (text) {
           foundRef.current = true;
           setHit(true);
-          reader.reset(); // stops decoding
+          setRaw(text); // <-- capture raw payload
+          reader.reset(); // stop scanning
         }
       });
     })().catch(console.error);
@@ -61,7 +62,7 @@ export function Pdf417DetectZXing() {
   }, [hints]);
 
   return (
-    <div>
+    <div className="space-y-3">
       <video
         ref={videoRef}
         className="w-full h-64 bg-black"
@@ -73,6 +74,14 @@ export function Pdf417DetectZXing() {
       {hit && (
         <div className="p-2 mt-2 bg-green-100 text-green-800 rounded">
           ✅ PDF417 detected
+        </div>
+      )}
+      {raw && (
+        <div className="mt-2">
+          <h3 className="text-sm font-medium mb-1">Raw PDF417 data</h3>
+          <pre className="text-xs whitespace-pre-wrap break-all p-2 border rounded-md">
+            {raw}
+          </pre>
         </div>
       )}
     </div>
