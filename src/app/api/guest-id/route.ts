@@ -3,11 +3,11 @@ import crypto from 'crypto';
 
 export async function POST(req: NextRequest) {
   try {
-    const { memberId, rawData } = await req.json();
+    const { rawData } = await req.json();
 
-    if (!memberId || !rawData) {
+    if (!rawData) {
       return NextResponse.json(
-        { ok: false, error: 'Missing memberId or rawData' },
+        { ok: false, error: 'Missing rawData' },
         { status: 400 }
       );
     }
@@ -18,10 +18,7 @@ export async function POST(req: NextRequest) {
     // Just echo back what would be stored
     return NextResponse.json({
       ok: true,
-      memberId,
       hash,
-      hashPrefix: hash.slice(0, 8),
-      message: 'Hash computed (no DB persistence in PoC).',
     });
   } catch (err) {
     console.error(err);

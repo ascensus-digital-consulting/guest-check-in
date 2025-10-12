@@ -1,18 +1,56 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/src/components/ui/form';
+import { Input } from '@/src/components/ui/input';
+import {
   BrowserMultiFormatReader,
   BarcodeFormat,
   DecodeHintType,
   type Result,
 } from '@zxing/library';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { Button } from '../ui/button';
+import { zodResolver } from '@hookform/resolvers/zod';
 
-export function Pdf417DetectZXing({ memberId }: { memberId: string }) {
+const formSchema = z.object({
+  memberId: z
+    .string()
+    .min(4, {
+      message: 'Member id must be at least 4 characters.',
+    })
+    .max(8, {
+      message: 'Membber id must be at most 8 characters.',
+    }),
+  firstName: z.string(),
+  lastName: z.string(),
+  hash: z.string(),
+});
+
+export function Pdf417DetectZXing() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hit, setHit] = useState(false);
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
   const foundRef = useRef(false);
   const postedRef = useRef(false);
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      memberId: '', // controlled from the start
+      firstName: '',
+      lastName: '',
+      hash: '',
+    },
+    mode: 'onChange',
+  });
 
   const hints = useMemo(() => {
     const h = new Map();
@@ -49,9 +87,11 @@ export function Pdf417DetectZXing({ memberId }: { memberId: string }) {
 
           foundRef.current = true;
           setHit(true);
-          console.log('[TEST] PDF417', text);
 
           const { firstName, lastName } = extractNameFromPdf417(text);
+          form.setValue('firstName', firstName || '');
+          form.setValue('lastName', lastName || '');
+
           console.log('[TEST] Name', firstName, lastName);
           reader.reset(); // stop scanning
 
@@ -62,9 +102,13 @@ export function Pdf417DetectZXing({ memberId }: { memberId: string }) {
               const res = await fetch('/api/guest-id', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ memberId, rawData: text }),
+                body: JSON.stringify({ rawData: text }),
               });
               const json = await res.json().catch(() => ({}));
+
+              const { hash } = json;
+              form.setValue('hash', hash || '');
+
               console.log('[TEST] API Response', json);
               if (!res.ok) throw new Error(json?.error || 'Failed to save');
               setSaveMsg('Hashed.');
@@ -86,7 +130,7 @@ export function Pdf417DetectZXing({ memberId }: { memberId: string }) {
       )?.getTracks();
       tracks?.forEach((t) => t.stop());
     };
-  }, [hints, memberId]);
+  }, [hints]);
 
   return (
     <div className="space-y-3">
@@ -101,12 +145,105 @@ export function Pdf417DetectZXing({ memberId }: { memberId: string }) {
       )}
 
       {hit && (
-        <div className="p-2 mt-2 bg-green-100 text-green-800 rounded">
-          ✅ PDF417 detected
-        </div>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit((d) => console.log(d))}>
+            <div>
+              <FormField
+                control={form.control}
+                name="memberId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Member id</FormLabel>
+                    <FormControl>
+                      <Input placeholder="123456" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <div>
+              <FormField
+                control={form.control}
+                name="firstName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>First name</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <div>
+              <FormField
+                control={form.control}
+                name="lastName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Last name</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <div>
+              <FormField
+                control={form.control}
+                name="hash"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Hash</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <div>
+              <Button type="submit">Submit</Button>
+            </div>
+          </form>
+        </Form>
+
+        // <Form>
+        //   <form>
+        //     <div className="p-2 mt-2 bg-green-100 text-green-800 rounded">
+        //       ✅ PDF417 detected
+        //     </div>
+        //     <input
+        //       type="text"
+        //       readOnly
+        //       value={firstName}
+        //       placeholder="First name"
+        //       className="w-full"
+        //     />
+        //     <input
+        //       type="text"
+        //       readOnly
+        //       value={lastName}
+        //       placeholder="Last name"
+        //       className="w-full"
+        //     />
+        //     <input
+        //       type="text"
+        //       readOnly
+        //       value={hash}
+        //       placeholder="Hash"
+        //       className="w-full"
+        //     />
+        //   </form>
+        // </Form>
       )}
 
-      {saveMsg && <p className="text-xs text-gray-600">{saveMsg}</p>}
+      {/* {saveMsg && <p className="text-xs text-gray-600">{saveMsg}</p>} */}
       {/* 
       {apiResp && (
         <div className="mt-2">
