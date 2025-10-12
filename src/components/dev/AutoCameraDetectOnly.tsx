@@ -7,21 +7,12 @@ import {
   type Result,
 } from '@zxing/library';
 
-export function Pdf417DetectZXing({
-  memberId,
-  onHash,
-}: {
-  memberId?: string;
-  onHash?: (h: string) => void;
-}) {
+export function Pdf417DetectZXing({ memberId }: { memberId: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const startedRef = useRef(false); // <-- guard against double start
-  const readerRef = useRef<BrowserMultiFormatReader | null>(null);
-  const foundRef = useRef(false);
-
   const [hit, setHit] = useState(false);
-  const [raw, setRaw] = useState<string | null>(null);
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
+  const foundRef = useRef(false);
+  const postedRef = useRef(false);
 
   const hints = useMemo(() => {
     const h = new Map();
@@ -32,111 +23,126 @@ export function Pdf417DetectZXing({
 
   useEffect(() => {
     let cancelled = false;
-    if (startedRef.current) return; // prevent re-init
-    startedRef.current = true;
-
     const reader = new BrowserMultiFormatReader(hints);
-    readerRef.current = reader;
 
     (async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 1920 }, height: { ideal: 1080 } },
-          audio: false,
-        });
-        if (cancelled || !videoRef.current) return;
+      const videoStream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1920 }, height: { ideal: 1080 } },
+        audio: false,
+      });
+      if (cancelled || !videoRef.current) return;
 
-        const v = videoRef.current;
-        v.muted = true;
-        v.setAttribute('playsinline', 'true');
+      const video = videoRef.current;
+      video.muted = true;
+      video.setAttribute('playsinline', 'true');
+      video.srcObject = videoStream;
+      await video.play();
 
-        // set srcObject only if different
-        if (v.srcObject !== stream) {
-          v.srcObject = stream;
-        }
+      // Continuous decode; stop after first detection
+      await reader.decodeFromVideoDevice(
+        null,
+        video,
+        async (result: Result | null) => {
+          if (!result || foundRef.current) return;
+          const text = result.getText?.() || '';
+          if (!text) return;
 
-        // only call play() if paused
-        if (v.paused) {
-          try {
-            await v.play();
-          } catch (e) {
-            // autoplay can reject; ignore for prototype
-            // console.warn('play() rejected', e);
-          }
-        }
+          foundRef.current = true;
+          setHit(true);
+          console.log('[TEST] PDF417', text);
 
-        // Start continuous decode (will resolve after reset/stop)
-        await reader.decodeFromVideoDevice(
-          null,
-          v,
-          async (result: Result | null) => {
-            if (!result || foundRef.current) return;
-            const text = result.getText?.() || '';
-            if (!text) return;
+          const { firstName, lastName } = extractNameFromPdf417(text);
+          console.log('[TEST] Name', firstName, lastName);
+          reader.reset(); // stop scanning
 
-            foundRef.current = true;
-            setHit(true);
-            setRaw(text);
-            reader.reset(); // stop decoding loop
-
-            // optional: POST to API
-            if (onHash) {
-              try {
-                setSaveMsg('Saving…');
-                const body: any = { rawData: text };
-                if (memberId) body.memberId = memberId;
-                const res = await fetch('/api/guest-id', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(body),
-                });
-                const json = await res.json().catch(() => ({}));
-                if (!res.ok) throw new Error(json?.error || 'Failed to save');
-                setSaveMsg('Saved (hash only).');
-                if (json?.hash) onHash(json.hash);
-              } catch (e: any) {
-                setSaveMsg(e?.message || 'Save error');
-              }
+          if (!postedRef.current) {
+            postedRef.current = true;
+            try {
+              setSaveMsg('Hashing…');
+              const res = await fetch('/api/guest-id', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ memberId, rawData: text }),
+              });
+              const json = await res.json().catch(() => ({}));
+              console.log('[TEST] API Response', json);
+              if (!res.ok) throw new Error(json?.error || 'Failed to save');
+              setSaveMsg('Hashed.');
+            } catch (e: any) {
+              setSaveMsg(e?.message || 'Save error');
             }
           }
-        );
-      } catch (err) {
-        console.error('getUserMedia error:', err);
-      }
-    })();
+        }
+      );
+    })().catch(console.error);
 
     return () => {
       cancelled = true;
       try {
-        readerRef.current?.reset();
+        reader.reset();
       } catch {}
       const tracks = (
         videoRef.current?.srcObject as MediaStream | null
-      )?.getTracks?.();
+      )?.getTracks();
       tracks?.forEach((t) => t.stop());
     };
-  }, [hints, memberId, onHash]);
+  }, [hints, memberId]);
 
   return (
     <div className="space-y-3">
-      <video
-        ref={videoRef}
-        className="w-full h-64 bg-black"
-        autoPlay
-        playsInline
-        muted
-      />
+      {!hit && (
+        <video
+          ref={videoRef}
+          className="w-full h-64 bg-black"
+          autoPlay
+          playsInline
+          muted
+        />
+      )}
+
       {hit && (
         <div className="p-2 mt-2 bg-green-100 text-green-800 rounded">
           ✅ PDF417 detected
         </div>
       )}
-      {raw && (
-        <pre className="text-xs whitespace-pre-wrap break-all p-2 border rounded-md">
-          {raw}
-        </pre>
-      )}
+
       {saveMsg && <p className="text-xs text-gray-600">{saveMsg}</p>}
+      {/* 
+      {apiResp && (
+        <div className="mt-2">
+          <h3 className="text-sm font-medium mb-1">API response</h3>
+          <pre className="text-xs whitespace-pre-wrap break-all p-2 border rounded-md">
+            {JSON.stringify(apiResp, null, 2)}
+          </pre>
+        </div>
+      )} */}
     </div>
   );
 }
+
+/**
+ * Extracts first and last name from a raw PDF417 barcode payload.
+ * Returns { firstName, lastName } or nulls if not found.
+ */
+export function extractNameFromPdf417(raw: string) {
+  if (!raw) return { firstName: null, lastName: null };
+
+  const lastName = get('DCS', raw);
+  const firstName = get('DAC', raw);
+
+  if (!firstName || !lastName) {
+    throw new Error('Unable to extract name from PDF417');
+  }
+
+  return {
+    firstName,
+    lastName,
+  };
+}
+
+// AAMVA fields: DAA (full name), DCS (last), DCT (first+middle), DAC (first)
+const get = (code: string, raw: string) => {
+  const re = new RegExp(`${code}([^\n\r]+)`);
+  const m = re.exec(raw);
+  return m ? m[1].trim() : null;
+};
