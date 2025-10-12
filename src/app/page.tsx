@@ -44,13 +44,7 @@ export default function Page() {
       </form>
 
       {/* Scanner */}
-      {memberId ? (
-        <Pdf417DetectZXing memberId={memberId} onHash={(h) => setHash(h)} />
-      ) : (
-        <p className="text-sm text-gray-500">
-          Enter a member ID to start scanning.
-        </p>
-      )}
+      <Pdf417DetectZXing memberId={memberId} onHash={(h) => setHash(h)} />
     </main>
   );
 }
