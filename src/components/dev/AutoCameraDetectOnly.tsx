@@ -1,69 +1,77 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  BrowserMultiFormatReader,
+  BarcodeFormat,
+  DecodeHintType,
+  type Result,
+} from '@zxing/library';
 
-export default function AutoCameraDetectOnly() {
+export function Pdf417DetectZXing() {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [detected, setDetected] = useState(false);
+  const [hit, setHit] = useState(false);
+  const foundRef = useRef(false);
+
+  const hints = useMemo(() => {
+    const h = new Map();
+    h.set(DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.PDF_417]);
+    h.set(DecodeHintType.TRY_HARDER, true);
+    return h;
+  }, []);
 
   useEffect(() => {
-    let stop = false;
+    let cancelled = false;
+    const reader = new BrowserMultiFormatReader(hints);
+
     (async () => {
-      // start camera
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' } }, // rear camera on iPhone/iPad
+        video: { width: { ideal: 1920 }, height: { ideal: 1080 } },
         audio: false,
       });
-      if (stop || !videoRef.current) return;
+      if (cancelled || !videoRef.current) return;
       const v = videoRef.current;
       v.muted = true;
       v.setAttribute('playsinline', 'true');
       v.srcObject = stream;
       await v.play();
 
-      // native detector (assumes pdf417 support on iOS Safari / modern Chrome)
-      const detector = new (window as any).BarcodeDetector({
-        formats: ['pdf417'],
-      });
-
-      const tick = async () => {
-        if (stop || !videoRef.current || detected) return;
-        if (videoRef.current.readyState >= 2) {
-          try {
-            const codes = await detector.detect(videoRef.current);
-            if (
-              codes?.some(
-                (c: any) => (c.format || '').toLowerCase() === 'pdf417'
-              )
-            ) {
-              setDetected(true);
-              return; // stop polling
-            }
-          } catch {
-            /* ignore and keep polling */
-          }
+      // Continuous decode; stop after first detection
+      await reader.decodeFromVideoDevice(null, v, (result: Result | null) => {
+        console.log(result);
+        if (!result || foundRef.current) return;
+        const text = result.getText();
+        if (text) {
+          foundRef.current = true;
+          setHit(true);
+          reader.reset(); // stops decoding
         }
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    })();
+      });
+    })().catch(console.error);
 
-    // prototype: no stream cleanup (always-on)
     return () => {
-      stop = true;
+      cancelled = true;
+      try {
+        reader.reset();
+      } catch {}
+      const tracks = (
+        videoRef.current?.srcObject as MediaStream | null
+      )?.getTracks();
+      tracks?.forEach((t) => t.stop());
     };
-  }, [detected]);
+  }, [hints]);
 
   return (
-    <div className="space-y-2">
+    <div>
       <video
         ref={videoRef}
-        className="w-full h-64 bg-black object-cover"
+        className="w-full h-64 bg-black"
         autoPlay
         playsInline
         muted
+        width={400}
       />
-      {detected && (
-        <div className="p-3 bg-green-100 text-green-800 rounded text-center">
+      {hit && (
+        <div className="p-2 mt-2 bg-green-100 text-green-800 rounded">
           ✅ PDF417 detected
         </div>
       )}
