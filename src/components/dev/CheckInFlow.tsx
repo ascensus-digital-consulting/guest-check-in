@@ -19,6 +19,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '../ui/button';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { set } from 'date-fns';
 
 const formSchema = z.object({
   memberId: z
@@ -37,6 +38,8 @@ const formSchema = z.object({
 export function CheckInFlow() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hit, setHit] = useState(false);
+  const [guestId, setGuestId] = useState('');
+  const [needsToAcceptWaiver, setNeedsToAcceptWaiver] = useState(false);
   const foundRef = useRef(false);
   const postedRef = useRef(false);
 
@@ -86,29 +89,19 @@ export function CheckInFlow() {
 
           foundRef.current = true;
           setHit(true);
-
-          const { firstName, lastName } = extractNameFromPdf417(text);
-          form.setValue('firstName', firstName || '');
-          form.setValue('lastName', lastName || '');
-
-          console.log('[TEST] Name', firstName, lastName);
           reader.reset(); // stop scanning
 
           if (!postedRef.current) {
             postedRef.current = true;
             try {
-              const res = await fetch('/api/create-hash', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ rawData: text }),
-              });
-              const json = await res.json().catch(() => ({}));
+              // Extract name from PDF417
+              const { firstName, lastName } = extractNameFromPdf417(text);
+              form.setValue('firstName', firstName || '');
+              form.setValue('lastName', lastName || '');
 
-              const { hash } = json;
+              // Generate hash
+              const { hash } = await createHashFromData(text);
               form.setValue('hash', hash || '');
-
-              console.log('[TEST] API Response', json);
-              if (!res.ok) throw new Error(json?.error || 'Failed to save');
             } catch (error: any) {
               console.error(error?.message || 'Save error');
             }
@@ -129,6 +122,17 @@ export function CheckInFlow() {
     };
   }, [hints]);
 
+  async function submitHandler(values: z.infer<typeof formSchema>) {
+    const { guestId, needsToAcceptWaiver } = await isWaiverRequired({
+      firstName: values.firstName,
+      lastName: values.lastName,
+      hash: values.hash,
+    });
+
+    setGuestId(guestId);
+    setNeedsToAcceptWaiver(needsToAcceptWaiver);
+  }
+
   return (
     <div className="space-y-3">
       {!hit && (
@@ -141,18 +145,20 @@ export function CheckInFlow() {
         />
       )}
 
+      {hit && guestId && (
+        <div>
+          <p>Guest id: {guestId}</p>
+          {needsToAcceptWaiver && (
+            <p>
+              <b>Waiver required</b>
+            </p>
+          )}
+        </div>
+      )}
+
       {hit && (
         <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(async (data) => {
-              await persistGuestCheckin({
-                firstName: data.firstName,
-                lastName: data.lastName,
-                memberId: data.memberId,
-                hash: data.hash,
-              });
-            })}
-          >
+          <form onSubmit={form.handleSubmit(submitHandler)}>
             <div>
               <FormField
                 control={form.control}
@@ -250,28 +256,31 @@ const get = (code: string, raw: string) => {
   return m ? m[1].trim() : null;
 };
 
-async function persistGuestCheckin({
+async function isWaiverRequired({
   firstName,
   lastName,
-  memberId,
   hash,
 }: {
   firstName: string;
   lastName: string;
-  memberId: string;
   hash: string;
 }) {
-  const res = await fetch('/api/checkin', {
+  const res = await fetch('/api/check-waiver', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ firstName, lastName, memberId, hash }),
+    body: JSON.stringify({ firstName, lastName, hash }),
   });
-
-  if (!res.ok) {
-    const { error } = await res.json().catch(() => ({}));
-    throw new Error(error || 'Failed to persist guest check-in');
-  }
 
   const data = await res.json();
   return data; // { ok: true, guest: { ...record } }
+}
+
+async function createHashFromData(rawData: string) {
+  const response = await fetch('/api/create-hash', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ rawData }),
+  });
+  const json = await response.json().catch(() => ({}));
+  return json;
 }
