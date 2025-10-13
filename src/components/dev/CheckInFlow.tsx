@@ -8,7 +8,9 @@ import {
   FormLabel,
   FormMessage,
 } from '@/src/components/ui/form';
+import { Checkbox } from '@/src/components/ui/checkbox';
 import { Input } from '@/src/components/ui/input';
+import { Button } from '@/src/components/ui/button';
 import {
   BrowserMultiFormatReader,
   BarcodeFormat,
@@ -17,9 +19,7 @@ import {
 } from '@zxing/library';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Button } from '../ui/button';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { set } from 'date-fns';
 
 const formSchema = z.object({
   memberId: z
@@ -122,11 +122,22 @@ export function CheckInFlow() {
     };
   }, [hints]);
 
-  async function submitHandler(values: z.infer<typeof formSchema>) {
+  async function checkForWaiver() {
     const { guestId, needsToAcceptWaiver } = await isWaiverRequired({
-      firstName: values.firstName,
-      lastName: values.lastName,
-      hash: values.hash,
+      firstName: form.getValues('firstName'),
+      lastName: form.getValues('lastName'),
+      hash: form.getValues('hash'),
+    });
+
+    setGuestId(guestId);
+    setNeedsToAcceptWaiver(needsToAcceptWaiver);
+  }
+
+  async function submitHandler() {
+    const { guestId, needsToAcceptWaiver } = await isWaiverRequired({
+      firstName: form.getValues('firstName'),
+      lastName: form.getValues('lastName'),
+      hash: form.getValues('hash'),
     });
 
     setGuestId(guestId);
@@ -219,8 +230,32 @@ export function CheckInFlow() {
                 )}
               />
             </div>
+            {needsToAcceptWaiver && (
+              <div>
+                <FormField
+                  control={form.control}
+                  name="hash"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Accept waiver</FormLabel>
+                      <FormControl>
+                        <Checkbox {...field} checked />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            )}
             <div>
-              <Button type="submit">Submit</Button>
+              <Button onClick={checkForWaiver}>Check for waiver record</Button>
+            </div>
+            <div>
+              {guestId && (
+                <Button type="submit" disabled>
+                  Submit
+                </Button>
+              )}
             </div>
           </form>
         </Form>

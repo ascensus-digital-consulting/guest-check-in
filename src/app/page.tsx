@@ -1,6 +1,5 @@
-// src/app/dev/barcode-detect/page.tsx
-import { CheckInFlow } from '@/src/components/dev/CheckInFlow';
+import { CheckIn } from '@/src/components/CheckIn';
 
 export default function Page() {
-  return <CheckInFlow />;
+  return <CheckIn />;
 }
