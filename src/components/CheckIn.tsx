@@ -23,34 +23,42 @@ enum Steps {
 
 const CheckIn = () => {
   const [step, setStep] = useState<Steps>(Steps.PROVIDE_MEMBER_NUMBER);
+  const [memberNumber, setMemberNumber] = useState<string | null>();
 
   const provideMemberNumberSubmitHandler = (
     props: ProvideMemberNumberInputs
   ) => {
     const { memberNumber } = props;
-    console.log('memberNumber', memberNumber);
+    setMemberNumber(memberNumber);
+    console.log('[CHK] memberNumber', memberNumber);
     setStep(Steps.SCAN_ID);
+  };
+
+  const scanIdSubmitHandler = (props: ScanIdInputs) => {
+    const { data } = props;
+    console.log('data', data);
+    // TODO:
+    // 1. Extract firstname and lastname
+    // 2. Hash data
+    // 3. Upsert guest id
+    // 4. Check for required terms agreement
+    // 5. Display waiver screen or reistration screen, depending on #4
+    setStep(Steps.ACCEPT_TERMS);
   };
 
   const acceptTermsSubmitHandler = (props: AcceptTermsInputs) => {
     const { termsAccepted } = props;
     console.log('termsAccepted', termsAccepted);
-    setStep(Steps.SCAN_ID);
+    // TODO: add terms agreement timestamp to guest id record
+    setStep(Steps.REGISTER_TO_SHOOT);
   };
 
   const registerToShootSubmitHandler = (props: RegisterToShootInputs) => {
-    const { memberNumber, guestId } = props;
+    const { guestId } = props;
     console.log('memberNumber', memberNumber);
     console.log('guestId', guestId);
-    setStep(Steps.SCAN_ID);
-  };
-
-  const scanIdSubmitHandler = (props: ScanIdInputs) => {
-    const { firstName, lastName, hash } = props;
-    console.log('firstName', firstName);
-    console.log('lastName', lastName);
-    console.log('hash', hash);
-    setStep(Steps.SCAN_ID);
+    // TODO: add guest checkin record
+    setStep(Steps.SUMMARIZE);
   };
 
   const stateMachine = (step: Steps) => {

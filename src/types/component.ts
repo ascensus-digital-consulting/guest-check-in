@@ -16,14 +16,11 @@ export type AcceptTermsInputs = z.infer<typeof acceptTermsValidator>;
 
 export const registerToShootValidator = z.object({
   guestId: z.string(),
-  memberNumber: z.string(),
 });
 export type RegisterToShootInputs = z.infer<typeof registerToShootValidator>;
 
 export const scanIdValidator = z.object({
-  firstName: z.string(),
-  lastName: z.string(),
-  hash: z.string(),
+  data: z.string(),
 });
 export type ScanIdInputs = z.infer<typeof scanIdValidator>;
 
