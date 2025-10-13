@@ -29,24 +29,33 @@ const ProvideMemberNumber = (props: Submittable<ProvideMemberNumberInputs>) => {
   });
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(submitHandler)}>
-        <FormField
-          control={form.control}
-          name="memberNumber"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Member number</FormLabel>
-              <FormControl>
-                <Input placeholder="123456" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <Button type="submit">Submit</Button>
-      </form>
-    </Form>
+    <div>
+      <h1>Member Id</h1>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(submitHandler)}>
+          <FormField
+            control={form.control}
+            name="memberNumber"
+            render={({ field }) => (
+              <FormItem>
+                <div>
+                  <FormLabel>Member number</FormLabel>
+                </div>
+                <div>
+                  <FormControl>
+                    <Input placeholder="123456" {...field} />
+                  </FormControl>
+                </div>
+                <div>
+                  <FormMessage />
+                </div>
+              </FormItem>
+            )}
+          />
+          <Button type="submit">Submit</Button>
+        </form>
+      </Form>
+    </div>
   );
 };
 

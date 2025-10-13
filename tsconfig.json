@@ -34,7 +34,8 @@
     "src/components/dev/AutoCameraWithFrame.tsx.disable",
     "src/components/dev/AutoCameraPdf417.tsx.disable",
     "src/app/dev/auto-camera-frame/page.tsx.disable",
-    "src/app/dev/pdf417-auto/page.tsx.disable"
+    "src/app/dev/pdf417-auto/page.tsx.disable",
+    "tailwind.config.js"
   ],
   "exclude": ["node_modules"]
 }
