@@ -7,28 +7,27 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-model guest_checkins {
-  id            String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  guest_id      String    @db.Uuid
-  member_id     String
-  check_in_time DateTime  @default(now()) @db.Timestamptz(6)
-  guest_ids     guest_ids @relation(fields: [guest_id], references: [id], onUpdate: NoAction)
+model guest_checkin {
+  id                                        String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  guest_id                                  String   @db.Uuid
+  member_id                                 String
+  check_in_time                             DateTime @default(now()) @db.Timestamptz(6)
+  guest_id_guest_checkin_guest_idToguest_id guest_id @relation("guest_checkin_guest_idToguest_id", fields: [guest_id], references: [id], onUpdate: NoAction)
 
-  @@index([member_id], map: "guest_checkins_member_idx")
-  @@index([check_in_time(sort: Desc)], map: "guest_checkins_time_idx")
   @@index([guest_id])
+  @@index([member_id], map: "guest_checkin_member_idx")
+  @@index([check_in_time(sort: Desc)], map: "guest_checkin_time_idx")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-model guest_ids {
-  id                      String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  hash                    String           @unique
-  first_name              String
-  last_name               String
-  last_accepted_waiver_at DateTime?        @db.Timestamptz(6)
-  created_at              DateTime         @default(now()) @db.Timestamptz(6)
-  guest_checkins          guest_checkins[]
+model guest_id {
+  id                                             String          @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  hash                                           String          @unique
+  first_name                                     String
+  last_name                                      String
+  last_accepted_waiver_at                        DateTime?       @db.Timestamptz(6)
+  created_at                                     DateTime        @default(now()) @db.Timestamptz(6)
+  guest_checkin_guest_checkin_guest_idToguest_id guest_checkin[] @relation("guest_checkin_guest_idToguest_id")
 
   @@index([hash])
 }
