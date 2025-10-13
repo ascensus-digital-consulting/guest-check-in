@@ -34,7 +34,7 @@ const formSchema = z.object({
   hash: z.string(),
 });
 
-export function Pdf417DetectZXing() {
+export function CheckInFlow() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hit, setHit] = useState(false);
   const foundRef = useRef(false);
@@ -97,7 +97,7 @@ export function Pdf417DetectZXing() {
           if (!postedRef.current) {
             postedRef.current = true;
             try {
-              const res = await fetch('/api/guest-id', {
+              const res = await fetch('/api/create-hash', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ rawData: text }),
