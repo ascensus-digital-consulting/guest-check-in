@@ -21,14 +21,14 @@ Stack: React, TypeScript, Next.js, Tailwind CSS, shadcn/ui, Storybook, Playwrigh
 
 Classify by a component's externally observable semantic responsibility and public contract. Child count, complexity, reuse frequency and name do not determine classification.
 
-| Level       | Responsibility                                                           | Examples                                                    |
-| ----------- | ------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| Foundations | Design primitives and conventions. Not React components.                 | Colour, typography, spacing, elevation, motion, breakpoints |
-| Atoms       | A single content or layout primitive. May encapsulate complex internals. | Button, Input, Badge, DatePicker, Box, Stack, Grid          |
-| Molecules   | Coordinates distinct elements into one cohesive interface function.      | FormField, SearchControl, Card with header/body/actions     |
-| Organisms   | A distinct interface region supporting a broader user activity.          | NavigationBar, LoginForm, DataTable                         |
-| Templates   | Structural arrangement of major view regions, independent of content.    | DashboardLayout, MasterDetailLayout                         |
-| Pages       | A concrete application view with contextual data and behaviour.          | CustomerDashboard, AccountSettings                          |
+| Level       | Responsibility                                                           | Examples                                                |
+| ----------- | ------------------------------------------------------------------------ | ------------------------------------------------------- |
+| Foundations | Design primitives and conventions. Not React components.                 | Colour, typography, spacing, elevation, motion, canvas  |
+| Atoms       | A single content or layout primitive. May encapsulate complex internals. | Button, Input, Badge, DatePicker, Box, Stack, Grid      |
+| Molecules   | Coordinates distinct elements into one cohesive interface function.      | FormField, SearchControl, Card with header/body/actions |
+| Organisms   | A distinct interface region supporting a broader user activity.          | NavigationBar, LoginForm, DataTable                     |
+| Templates   | Structural arrangement of major view regions, independent of content.    | DashboardLayout, MasterDetailLayout                     |
+| Pages       | A concrete application view with contextual data and behaviour.          | CustomerDashboard, AccountSettings                      |
 
 Boundary cases:
 
@@ -94,6 +94,8 @@ Components consume semantic tokens. Avoid arbitrary values and one-off styles un
 
 Storybook foundations show colour roles, typography, spacing, surfaces and interaction states, including combinations and contrast.
 
+The application runs only on iPad in landscape. The design canvas is 1180 × 820 CSS pixels. Do not add breakpoints or layouts for other viewports.
+
 ## 6. Component contracts
 
 Search existing components before creating one. Extend an established contract before duplicating it.
@@ -103,7 +105,7 @@ Each shared component has a colocated `<Name>.mdx` file, next to its code and st
 - Classification, domain coupling, reuse scope and responsibilities
 - Semantic responsibility
 - Public API, variants and states
-- Accessibility and responsive requirements
+- Accessibility requirements for the iPad landscape canvas
 - Composition and layout constraints
 - Invariants and representative examples
 
@@ -153,7 +155,7 @@ Storybook renders the real components. Sidebar groups, in order:
 
 The hierarchy need not mirror the source tree.
 
-Stories for each shared component cover its variants, meaningful states, realistic content, edge cases (long text, narrow viewports) and applicable accessibility or interaction behaviour. Use fixtures and mocks, never live services or sensitive data.
+Stories for each shared component cover its variants, meaningful states, realistic content, edge cases (long text) and applicable accessibility or interaction behaviour. Review every story on the iPad landscape canvas. Use fixtures and mocks, never live services or sensitive data.
 
 Complete-screen stories review composition. Use the running app for multi-page journeys or routing that Storybook cannot represent.
 
@@ -165,7 +167,7 @@ Automated checks (accessibility, interaction tests, visual regression) complemen
 2. Build wireframes as mocked, executable prototypes in Storybook.
 3. Extract tokens, primitives and patterns from the design.
 4. Build production components with stories, contracts and checks.
-5. Review rendered screens, interactions, accessibility and responsive behaviour against the contract.
+5. Review rendered screens, interactions and accessibility against the contract on the iPad landscape canvas.
 
 ## 9. Acceptance criteria
 

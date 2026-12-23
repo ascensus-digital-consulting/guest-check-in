@@ -4,19 +4,31 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 // Press Tab to move focus between the examples.
 function Focus() {
   const focusable =
-    'h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50';
+    'h-12 rounded-lg border border-input bg-transparent px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50';
 
   return (
     <div className="grid gap-6">
-      <p className="text-sm text-muted-foreground">Tab through these to check the focus ring.</p>
+      <p className="text-base text-muted-foreground">
+        Tab through these to check the focus ring.
+      </p>
       <div className="flex flex-wrap items-center gap-4">
-        <button type="button" className={`${focusable} bg-primary text-primary-foreground`}>
+        <button
+          type="button"
+          className={`${focusable} bg-primary text-primary-foreground`}
+        >
           Primary action
         </button>
-        <button type="button" className={`${focusable} bg-secondary text-secondary-foreground`}>
+        <button
+          type="button"
+          className={`${focusable} bg-secondary text-secondary-foreground`}
+        >
           Secondary action
         </button>
-        <input type="text" placeholder="Text field" className={`${focusable} w-56 placeholder:text-muted-foreground`} />
+        <input
+          type="text"
+          placeholder="Text field"
+          className={`${focusable} w-56 placeholder:text-muted-foreground`}
+        />
       </div>
     </div>
   );

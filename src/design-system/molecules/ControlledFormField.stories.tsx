@@ -20,7 +20,7 @@ function DemoForm({
   return (
     <form
       noValidate
-      className="grid max-w-sm gap-6"
+      className="grid w-full max-w-md gap-8"
       onSubmit={handleSubmit(() => undefined)}
     >
       <ControlledFormField

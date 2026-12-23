@@ -19,7 +19,7 @@ export function MemberNumberForm() {
 
   if (submittedMemberNumber) {
     return (
-      <p>
+      <p className="text-xl">
         Member number{' '}
         <span className="font-medium">{submittedMemberNumber}</span> recorded.
       </p>
@@ -28,12 +28,12 @@ export function MemberNumberForm() {
 
   return (
     <div className="grid gap-8">
-      <p className="text-muted-foreground">
+      <p className="text-lg text-muted-foreground">
         Enter the member number for this visit.
       </p>
       <form
         noValidate
-        className="grid gap-6"
+        className="grid gap-8"
         onSubmit={handleSubmit((values) => {
           setSubmittedMemberNumber(values.memberNumber);
         })}
@@ -47,7 +47,9 @@ export function MemberNumberForm() {
             <Input autoComplete="off" placeholder="123456" {...controlProps} />
           )}
         </ControlledFormField>
-        <Button type="submit">Continue</Button>
+        <Button type="submit" className="w-full">
+          Continue
+        </Button>
       </form>
     </div>
   );

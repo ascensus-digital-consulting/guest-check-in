@@ -12,7 +12,11 @@ export function Button({
   return (
     <BaseButton
       variant={variant}
-      className={cn(variant !== 'outline' && 'bg-clip-border', className)}
+      className={cn(
+        variant !== 'outline' && 'bg-clip-border',
+        'h-12 min-h-12 gap-2 px-6 text-base',
+        className,
+      )}
       {...props}
     />
   );

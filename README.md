@@ -1,5 +1,7 @@
 # guest-check-in
 
+Guest check-in for RRGC. The interface is designed only for iPad in landscape (1180 × 820 CSS pixels).
+
 This is a [Next.js](https://nextjs.org) project.
 
 ## Getting Started

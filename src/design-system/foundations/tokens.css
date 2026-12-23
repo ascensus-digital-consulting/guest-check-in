@@ -73,6 +73,10 @@
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* iPad landscape canvas. Layouts target this size only. */
+  --canvas-width: 1180px;
+  --canvas-height: 820px;
+
   /* Radius scale, derived from --radius in :root. */
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);

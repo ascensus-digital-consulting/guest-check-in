@@ -28,14 +28,20 @@ export function FormField({
   const id = React.useId();
   const descriptionId = description ? `${id}-description` : undefined;
   const errorId = error ? `${id}-error` : undefined;
-  const describedBy = [descriptionId, errorId].filter(Boolean).join(' ') || undefined;
+  const describedBy =
+    [descriptionId, errorId].filter(Boolean).join(' ') || undefined;
 
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-3">
       <Label htmlFor={id}>
         <span>
           {label}
-          {optional && <span className="font-normal text-muted-foreground"> (optional)</span>}
+          {optional && (
+            <span className="font-normal text-muted-foreground">
+              {' '}
+              (optional)
+            </span>
+          )}
         </span>
       </Label>
       {children({
@@ -45,12 +51,12 @@ export function FormField({
         required: !optional,
       })}
       {description && (
-        <p id={descriptionId} className="text-sm text-muted-foreground">
+        <p id={descriptionId} className="text-base text-muted-foreground">
           {description}
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-sm text-destructive">
+        <p id={errorId} className="text-base text-destructive">
           {error}
         </p>
       )}

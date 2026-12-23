@@ -7,6 +7,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* This app has one canvas: iPad landscape. Disable Tailwind's breakpoint scale. */
+@theme {
+  --breakpoint-*: initial;
+}
+
 /* Bridge from semantic tokens (tokens.css) to Tailwind utilities. */
 @theme inline {
   --font-heading: var(--font-sans);
@@ -36,11 +41,13 @@
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
-    @apply font-sans;
+    @apply h-full font-sans;
+  }
+  body {
+    @apply min-h-dvh bg-background text-foreground;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
 }
 
