@@ -1,0 +1,115 @@
+/*
+ * Design tokens. Single source for colour, radius and the semantic roles.
+ *
+ * Primitives (@theme) hold the raw values and generate Tailwind utilities
+ * such as bg-brand-green-700. Only this foundations layer refers to them
+ * directly.
+ *
+ * Semantic roles (:root) point at primitives. Components use only these,
+ * through the shadcn utilities that globals.css maps to them.
+ *
+ * Primitives are prefixed brand- so they don't collide with Tailwind's
+ * built-in colour names.
+ */
+
+@theme {
+  /* Brand green, from the logo artwork (#106F38 sits at 700). */
+  --color-brand-green-50: #e4ffea;
+  --color-brand-green-100: #c0ffcf;
+  --color-brand-green-200: #9df2b3;
+  --color-brand-green-300: #86db9d;
+  --color-brand-green-400: #6dc084;
+  --color-brand-green-500: #53a76c;
+  --color-brand-green-600: #368b52;
+  --color-brand-green-700: #106f38;
+  --color-brand-green-800: #005728;
+  --color-brand-green-900: #003e1b;
+  --color-brand-green-950: #002a10;
+
+  /* Brand yellow, from the logo artwork (#FBE00A sits at 200). */
+  --color-brand-yellow-50: #fff9cd;
+  --color-brand-yellow-100: #ffef8d;
+  --color-brand-yellow-200: #fbe00a;
+  --color-brand-yellow-300: #dec500;
+  --color-brand-yellow-400: #c1ac00;
+  --color-brand-yellow-500: #a69300;
+  --color-brand-yellow-600: #887800;
+  --color-brand-yellow-700: #6b5e00;
+  --color-brand-yellow-800: #524800;
+  --color-brand-yellow-900: #3b3300;
+  --color-brand-yellow-950: #272200;
+
+  /* Brand red, from the logo artwork (#DD1F26 sits at 600). */
+  --color-brand-red-50: #fff4f2;
+  --color-brand-red-100: #ffe6e3;
+  --color-brand-red-200: #ffcdc7;
+  --color-brand-red-300: #ffaba1;
+  --color-brand-red-400: #ff7f74;
+  --color-brand-red-500: #fc4542;
+  --color-brand-red-600: #dd1f26;
+  --color-brand-red-700: #b20013;
+  --color-brand-red-800: #8b000d;
+  --color-brand-red-900: #660006;
+  --color-brand-red-950: #470003;
+
+  /* Neutral, tinted toward the brand green. */
+  --color-brand-neutral-50: #f1f9f3;
+  --color-brand-neutral-100: #e7efe9;
+  --color-brand-neutral-200: #d5ddd7;
+  --color-brand-neutral-300: #bfc6c0;
+  --color-brand-neutral-400: #a5ada7;
+  --color-brand-neutral-500: #8d948f;
+  --color-brand-neutral-600: #727974;
+  --color-brand-neutral-700: #59605a;
+  --color-brand-neutral-800: #434a45;
+  --color-brand-neutral-900: #2e3530;
+  --color-brand-neutral-950: #1d231f;
+
+  --color-brand-white: #ffffff;
+}
+
+:root {
+  --radius: 0.625rem;
+
+  --background: var(--color-brand-white);
+  --foreground: var(--color-brand-green-950);
+
+  --card: var(--color-brand-white);
+  --card-foreground: var(--color-brand-green-950);
+  --popover: var(--color-brand-white);
+  --popover-foreground: var(--color-brand-green-950);
+
+  --primary: var(--color-brand-green-700);
+  --primary-foreground: var(--color-brand-white);
+
+  --secondary: var(--color-brand-neutral-100);
+  --secondary-foreground: var(--color-brand-green-950);
+
+  --muted: var(--color-brand-neutral-100);
+  --muted-foreground: var(--color-brand-neutral-700);
+
+  --accent: var(--color-brand-yellow-100);
+  --accent-foreground: var(--color-brand-green-950);
+
+  --destructive: var(--color-brand-red-600);
+  --destructive-foreground: var(--color-brand-white);
+
+  --border: var(--color-brand-neutral-300);
+  --input: var(--color-brand-neutral-500);
+  --ring: var(--color-brand-green-700);
+
+  /* Not yet mapped to the brand. Charts and sidebar still use shadcn's defaults. */
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
