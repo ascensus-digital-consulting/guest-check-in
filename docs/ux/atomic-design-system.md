@@ -98,7 +98,7 @@ Storybook foundations show colour roles, typography, spacing, surfaces and inter
 
 Search existing components before creating one. Extend an established contract before duplicating it.
 
-Each shared component has a colocated `<Name>.contract.yaml` documenting:
+Each shared component has a colocated `<Name>.mdx` file, next to its code and stories, documenting:
 
 - Classification, domain coupling, reuse scope and responsibilities
 - Semantic responsibility
@@ -107,18 +107,25 @@ Each shared component has a colocated `<Name>.contract.yaml` documenting:
 - Composition and layout constraints
 - Invariants and representative examples
 
-```yaml
-component: FormField
-classification: molecule
-domain: domain-agnostic
-reuse_scope: cross-product
-responsibilities: [presentation, layout]
-semantic_responsibility: Coordinates a field control, its label, instructions and validation feedback.
-states: [default, required, invalid, disabled]
-invariants:
-  - Uses semantic design tokens.
-  - Exposes an accessible label and associates feedback with the control.
-  - Supports any compatible field control without importing domain components.
+Do not repeat props in the MDX. Storybook generates them from the TypeScript types. Invariants that can be checked become interaction tests in the component's stories, so the rule is enforced, not only written down.
+
+Example, for a molecule:
+
+```mdx
+# FormField
+
+- **Classification:** molecule
+- **Domain:** domain-agnostic
+- **Reuse scope:** cross-product
+- **Responsibilities:** presentation, layout
+- **Semantic responsibility:** Coordinates a field control, its label, instructions and validation feedback.
+- **States:** default, required, invalid, disabled
+
+## Invariants
+
+- Uses semantic design tokens.
+- Exposes an accessible label and associates feedback with the control.
+- Supports any compatible field control without importing domain components.
 ```
 
 Do not add variants, abstractions or configuration without a demonstrated need. Before changing a shared component for one screen, check its other consumers.
@@ -128,7 +135,7 @@ Do not add variants, abstractions or configuration without a demonstrated need. 
 Base components are shadcn source files imported into `src/design-system/base/`. They are a chassis, not our design system.
 
 - Never edit a base file. Changing one is a bug in our process.
-- Create our own component by wrapping the base component in `src/design-system/atoms/`, with a colocated `<Name>.contract.yaml`.
+- Create our own component by wrapping the base component in `src/design-system/atoms/`, with a colocated `<Name>.mdx`.
 - Wrappers own the public API. Changes to our API happen in the wrapper, not the base file.
 - To update a base component, re-run `shadcn add` and review the diff. Base components that are not wrapped are not used by the application.
 
