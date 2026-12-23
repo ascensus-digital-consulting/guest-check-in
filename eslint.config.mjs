@@ -1,41 +1,41 @@
-import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
-import boundaries from "eslint-plugin-boundaries";
-import importX from "eslint-plugin-import-x";
+import { defineConfig, globalIgnores } from 'eslint/config';
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTs from 'eslint-config-next/typescript';
+import boundaries from 'eslint-plugin-boundaries';
+import importX from 'eslint-plugin-import-x';
 
 // Layers from docs/ux/atomic-design-system.md. A layer may import only from
 // the layers listed in its policy, plus external packages.
 const ELEMENTS = [
-  { type: "foundations", pattern: "src/design-system/foundations/**" },
-  { type: "base", pattern: "src/design-system/base/**" },
-  { type: "atoms", pattern: "src/design-system/atoms/**" },
-  { type: "molecules", pattern: "src/design-system/molecules/**" },
-  { type: "organisms", pattern: "src/design-system/organisms/**" },
-  { type: "templates", pattern: "src/design-system/templates/**" },
-  { type: "lib", pattern: "src/lib/**" },
-  { type: "app", pattern: "src/app/**" },
+  { type: 'foundations', pattern: 'src/design-system/foundations/**' },
+  { type: 'base', pattern: 'src/design-system/base/**' },
+  { type: 'atoms', pattern: 'src/design-system/atoms/**' },
+  { type: 'molecules', pattern: 'src/design-system/molecules/**' },
+  { type: 'organisms', pattern: 'src/design-system/organisms/**' },
+  { type: 'templates', pattern: 'src/design-system/templates/**' },
+  { type: 'lib', pattern: 'src/lib/**' },
+  { type: 'app', pattern: 'src/app/**' },
 ];
 
 const ALL_TYPES = ELEMENTS.map((e) => e.type);
 
 // Each entry: [layer, layers it may import from (its own layer is always allowed)].
 const LAYER_RULES = [
-  ["foundations", []],
-  ["base", []],
-  ["lib", []],
-  ["atoms", ["base", "foundations", "lib"]],
-  ["molecules", ["atoms", "lib"]],
-  ["organisms", ["molecules", "atoms", "lib"]],
-  ["templates", ["organisms", "molecules", "atoms", "lib"]],
-  ["app", ALL_TYPES.filter((t) => t !== "app")],
+  ['foundations', []],
+  ['base', []],
+  ['lib', []],
+  ['atoms', ['base', 'foundations', 'lib']],
+  ['molecules', ['atoms', 'lib']],
+  ['organisms', ['molecules', 'atoms', 'lib']],
+  ['templates', ['organisms', 'molecules', 'atoms', 'lib']],
+  ['app', ALL_TYPES.filter((t) => t !== 'app')],
 ];
 
 const policies = [
   // Every element may import external packages.
   {
     from: { element: { types: ALL_TYPES } },
-    allow: { to: { origin: "external" } },
+    allow: { to: { origin: 'external' } },
   },
   ...LAYER_RULES.map(([layer, allowed]) => ({
     from: { element: { type: layer } },
@@ -49,29 +49,29 @@ const eslintConfig = defineConfig([
   {
     plugins: {
       boundaries,
-      "import-x": importX,
+      'import-x': importX,
     },
     settings: {
-      "boundaries/elements": ELEMENTS,
-      "import-x/parsers": {
-        "@typescript-eslint/parser": [".ts", ".tsx"],
+      'boundaries/elements': ELEMENTS,
+      'import-x/parsers': {
+        '@typescript-eslint/parser': ['.ts', '.tsx'],
       },
-      "import-x/resolver": {
-        typescript: { project: "./tsconfig.json" },
+      'import-x/resolver': {
+        typescript: { project: './tsconfig.json' },
       },
     },
     rules: {
-      "boundaries/dependencies": [2, { default: "disallow", policies }],
-      "import-x/no-cycle": ["error", { maxDepth: Infinity }],
+      'boundaries/dependencies': [2, { default: 'disallow', policies }],
+      'import-x/no-cycle': ['error', { maxDepth: Infinity }],
     },
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
+    '.next/**',
+    'out/**',
+    'build/**',
+    'next-env.d.ts',
   ]),
 ]);
 
