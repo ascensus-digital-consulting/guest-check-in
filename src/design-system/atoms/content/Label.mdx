@@ -1,0 +1,16 @@
+# Label
+
+Wraps `src/design-system/base/label.tsx` without editing it.
+
+- **Classification:** atom, content
+- **Domain:** domain-agnostic
+- **Reuse scope:** cross-product
+- **Responsibilities:** presentation
+- **Semantic responsibility:** Visible text label for a form control.
+- **States:** default, disabled
+
+## Invariants
+
+- Wraps the base Label without editing it.
+- Forwards all native label props, including htmlFor.
+- Does not associate itself with a control. The owning FormField molecule is responsible for that association.
