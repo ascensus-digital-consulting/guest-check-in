@@ -12,7 +12,8 @@ export type FormFieldProps = {
   label: string;
   description?: string;
   error?: string;
-  required?: boolean;
+  /** Fields are required unless marked optional. */
+  optional?: boolean;
   /** Receives the wiring the control needs. Any control can be used. */
   children: (control: FormFieldControlProps) => React.ReactNode;
 };
@@ -21,30 +22,27 @@ export function FormField({
   label,
   description,
   error,
-  required = false,
+  optional = false,
   children,
 }: Readonly<FormFieldProps>) {
   const id = React.useId();
   const descriptionId = description ? `${id}-description` : undefined;
   const errorId = error ? `${id}-error` : undefined;
-  const describedBy =
-    [descriptionId, errorId].filter(Boolean).join(' ') || undefined;
+  const describedBy = [descriptionId, errorId].filter(Boolean).join(' ') || undefined;
 
   return (
     <div className="grid gap-2">
       <Label htmlFor={id}>
-        {label}
-        {required && (
-          <span aria-hidden="true" className="text-destructive">
-            *
-          </span>
-        )}
+        <span>
+          {label}
+          {optional && <span className="font-normal text-muted-foreground"> (optional)</span>}
+        </span>
       </Label>
       {children({
         id,
         'aria-describedby': describedBy,
         'aria-invalid': Boolean(error),
-        required,
+        required: !optional,
       })}
       {description && (
         <p id={descriptionId} className="text-sm text-muted-foreground">

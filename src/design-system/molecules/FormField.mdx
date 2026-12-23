@@ -10,10 +10,13 @@ import * as Stories from './FormField.stories';
 - **Reuse scope:** cross-product
 - **Responsibilities:** presentation, layout
 - **Semantic responsibility:** Coordinates a field control, its label, instructions and validation feedback.
-- **States:** default, required, invalid
+- **States:** default, optional, invalid
 
 ## Invariants
 
+- Fields are required unless marked optional. Optional fields show "(optional)" in the label.
+- The "(optional)" marker is text, so screen readers announce it. It is not a visual-only marker.
+- The control's `required` attribute matches the field's requirement.
 - Uses semantic design tokens.
 - Exposes an accessible label and associates feedback with the control.
 - Supports any compatible field control without importing domain components.
@@ -21,7 +24,11 @@ import * as Stories from './FormField.stories';
 ## Example
 
 ```tsx
-<FormField label="Email" description="We never share it." required error={errors.email?.message}>
+<FormField label="Email" description="We never share it." error={errors.email?.message}>
   {(control) => <Input type="email" {...control} />}
+</FormField>
+
+<FormField label="Company" optional>
+  {(control) => <Input {...control} />}
 </FormField>
 ```

@@ -20,9 +20,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
-export const Required: Story = { args: { required: true } };
+// Fields are required by default, so the required story needs no extra args.
+export const Required: Story = {};
+export const Optional: Story = { args: { optional: true } };
 export const Invalid: Story = {
-  args: { required: true, error: 'Enter an email address, such as name@example.com' },
+  args: { error: 'Enter an email address, such as name@example.com' },
 };
 export const NoDescription: Story = { args: { description: undefined } };
