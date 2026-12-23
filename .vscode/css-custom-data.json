@@ -1,0 +1,95 @@
+{
+  "version": 1.1,
+  "atDirectives": [
+    {
+      "name": "@custom-variant",
+      "description": "Tailwind CSS v4: defines a custom variant, e.g. `@custom-variant dark (&:is(.dark *));`.",
+      "references": [
+        {
+          "name": "Tailwind CSS docs",
+          "url": "https://tailwindcss.com/docs/functions-and-directives#custom-variant"
+        }
+      ]
+    },
+    {
+      "name": "@theme",
+      "description": "Tailwind CSS v4: defines theme variables that generate utility classes. Accepts `inline` and `static` modifiers.",
+      "references": [
+        {
+          "name": "Tailwind CSS docs",
+          "url": "https://tailwindcss.com/docs/functions-and-directives#theme"
+        }
+      ]
+    },
+    {
+      "name": "@utility",
+      "description": "Tailwind CSS v4: defines a custom utility class.",
+      "references": [
+        {
+          "name": "Tailwind CSS docs",
+          "url": "https://tailwindcss.com/docs/functions-and-directives#utility"
+        }
+      ]
+    },
+    {
+      "name": "@variant",
+      "description": "Tailwind CSS v4: applies a Tailwind variant inside custom CSS.",
+      "references": [
+        {
+          "name": "Tailwind CSS docs",
+          "url": "https://tailwindcss.com/docs/functions-and-directives#variant"
+        }
+      ]
+    },
+    {
+      "name": "@source",
+      "description": "Tailwind CSS v4: registers additional source paths to scan for class names.",
+      "references": [
+        {
+          "name": "Tailwind CSS docs",
+          "url": "https://tailwindcss.com/docs/functions-and-directives#source"
+        }
+      ]
+    },
+    {
+      "name": "@plugin",
+      "description": "Tailwind CSS v4: loads a JavaScript plugin.",
+      "references": [
+        {
+          "name": "Tailwind CSS docs",
+          "url": "https://tailwindcss.com/docs/functions-and-directives#plugin"
+        }
+      ]
+    },
+    {
+      "name": "@config",
+      "description": "Tailwind CSS v4: loads a legacy JavaScript config file.",
+      "references": [
+        {
+          "name": "Tailwind CSS docs",
+          "url": "https://tailwindcss.com/docs/functions-and-directives#config"
+        }
+      ]
+    },
+    {
+      "name": "@reference",
+      "description": "Tailwind CSS v4: imports theme and utilities for use in a CSS module without emitting CSS.",
+      "references": [
+        {
+          "name": "Tailwind CSS docs",
+          "url": "https://tailwindcss.com/docs/functions-and-directives#reference"
+        }
+      ]
+    },
+    {
+      "name": "@apply",
+      "description": "Tailwind CSS: inlines the styles of existing utility classes into a custom selector.",
+      "references": [
+        {
+          "name": "Tailwind CSS docs",
+          "url": "https://tailwindcss.com/docs/functions-and-directives#apply"
+        }
+      ]
+    }
+  ]
+}
