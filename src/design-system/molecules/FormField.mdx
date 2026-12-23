@@ -1,0 +1,22 @@
+# FormField
+
+- **Classification:** molecule
+- **Domain:** domain-agnostic
+- **Reuse scope:** cross-product
+- **Responsibilities:** presentation, layout
+- **Semantic responsibility:** Coordinates a field control, its label, instructions and validation feedback.
+- **States:** default, required, invalid
+
+## Invariants
+
+- Uses semantic design tokens.
+- Exposes an accessible label and associates feedback with the control.
+- Supports any compatible field control without importing domain components.
+
+## Example
+
+```tsx
+<FormField label="Email" description="We never share it." required error={errors.email?.message}>
+  {(control) => <Input type="email" {...control} />}
+</FormField>
+```

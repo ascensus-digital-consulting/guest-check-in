@@ -1,0 +1,61 @@
+import * as React from 'react';
+import { Label } from '@/design-system/atoms/content/Label';
+
+export type FormFieldControlProps = {
+  id: string;
+  'aria-describedby': string | undefined;
+  'aria-invalid': boolean;
+  required: boolean;
+};
+
+export type FormFieldProps = {
+  label: string;
+  description?: string;
+  error?: string;
+  required?: boolean;
+  /** Receives the wiring the control needs. Any control can be used. */
+  children: (control: FormFieldControlProps) => React.ReactNode;
+};
+
+export function FormField({
+  label,
+  description,
+  error,
+  required = false,
+  children,
+}: Readonly<FormFieldProps>) {
+  const id = React.useId();
+  const descriptionId = description ? `${id}-description` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  const describedBy =
+    [descriptionId, errorId].filter(Boolean).join(' ') || undefined;
+
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>
+        {label}
+        {required && (
+          <span aria-hidden="true" className="text-destructive">
+            *
+          </span>
+        )}
+      </Label>
+      {children({
+        id,
+        'aria-describedby': describedBy,
+        'aria-invalid': Boolean(error),
+        required,
+      })}
+      {description && (
+        <p id={descriptionId} className="text-sm text-muted-foreground">
+          {description}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
