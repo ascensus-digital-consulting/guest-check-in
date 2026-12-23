@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './ControlledFormField.stories';
+
+<Meta of={Stories} />
+
+# ControlledFormField
+
+- **Classification:** molecule
+- **Domain:** domain-agnostic
+- **Reuse scope:** cross-product
+- **Responsibilities:** interaction, presentation
+- **Semantic responsibility:** Connects a react-hook-form field to FormField, including value, handlers, ref and validation feedback.
+- **States:** default, optional, invalid
+
+## Invariants
+
+- Wraps FormField. Label, description, optional marking and error presentation stay in FormField.
+- Passes the field error message from react-hook-form to FormField.
+- Gives the control FormField wiring plus the field value, change and blur handlers, name and ref.
+- Does not import zod or any domain schema.
+- Fields are required unless marked optional, matching FormField.
+- Accepts optional field-level rules for stories and simple cases. App forms use a schema.
+
+## Example
+
+```tsx
+<ControlledFormField name="email" control={control} label="Email">
+  {(control) => <Input type="email" {...control} />}
+</ControlledFormField>
+```

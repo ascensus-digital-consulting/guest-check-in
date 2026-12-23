@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
-import "./globals.css";
+import type { Metadata } from 'next';
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: "Next.js",
-  description: "A basic Next.js project",
+  title: 'Guest check-in',
+  description: 'Guest check-in for RRGC',
 };
 
 export default function RootLayout({
