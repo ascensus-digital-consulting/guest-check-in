@@ -1,5 +1,5 @@
 /*
- * Design tokens. Single source for colour, radius and the semantic roles.
+ * Design tokens. Single source for colour, type family, radius and the semantic roles.
  *
  * Primitives (@theme) hold the raw values and generate Tailwind utilities
  * such as bg-brand-green-700. Only this foundations layer refers to them
@@ -68,6 +68,21 @@
   --color-brand-white: #ffffff;
 }
 
+@theme {
+  /* Type families. globals.css self-hosts Geist, so the app and Storybook match. */
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radius scale, derived from --radius in :root. */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
 :root {
   --radius: 0.625rem;
 
@@ -94,22 +109,11 @@
   --destructive: var(--color-brand-red-600);
   --destructive-foreground: var(--color-brand-white);
 
+  --success: var(--color-brand-green-700);
+  --success-foreground: var(--color-brand-white);
+
+  /* Decorative dividers. Below 3:1 on purpose; inputs use --input. */
   --border: var(--color-brand-neutral-300);
   --input: var(--color-brand-neutral-500);
   --ring: var(--color-brand-green-700);
-
-  /* Not yet mapped to the brand. Charts and sidebar still use shadcn's defaults. */
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
 }
