@@ -5,6 +5,13 @@ const meta = {
   title: 'Atoms/Content/Button',
   component: Button,
   args: { children: 'Continue' },
+  decorators: [
+    (Story) => (
+      <div className="flex">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof Button>;
 
 export default meta;
