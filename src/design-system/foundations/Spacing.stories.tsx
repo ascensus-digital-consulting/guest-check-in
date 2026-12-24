@@ -29,6 +29,10 @@ const ROLES = [
     token: '--page-gutter-y',
     use: 'Vertical page padding.',
   },
+  {
+    token: '--panel-padding',
+    use: 'Padding inside a Panel.',
+  },
 ] as const;
 
 function Spacing() {

@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './Panel.stories';
+
+<Meta of={Stories} />
+
+# Panel
+
+- **Classification:** atom, content
+- **Domain:** domain-agnostic
+- **Reuse scope:** application
+- **Responsibilities:** presentation, layout
+- **Semantic responsibility:** Draws a styled container: background, border, radius, padding and shadow.
+- **States:** default
+
+## Invariants
+
+- Draws a visual panel of its own. It is a content atom, not a layout atom.
+- Uses semantic design tokens for background, foreground, border, radius and padding.
+- Renders whatever content it is given.
+
+## Example
+
+```tsx
+<Panel>
+  <p>Waiver text sits inside the panel.</p>
+</Panel>
+```
