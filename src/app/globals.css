@@ -40,9 +40,15 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    /* text-box-trim is not inherited. Trim every box so layout gaps match
+       the visible space between labels, controls, and messages. */
+    text-box-trim: trim-both;
   }
   html {
     @apply h-full font-sans;
+    /* Cap height to baseline. Descenders stay in the font; wrapped lines
+       keep the type scale's line-height. */
+    text-box-edge: cap alphabetic;
   }
   body {
     @apply min-h-dvh bg-background text-foreground;
