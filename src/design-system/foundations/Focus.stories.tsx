@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 // Press Tab to move focus between the examples.
 function Focus() {
   const focusable =
-    'h-12 rounded-lg border border-input bg-transparent px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50';
+    'h-(--control-height) rounded-lg border border-input bg-transparent px-(--field-inset) text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50';
 
   return (
     <div className="grid gap-6">

@@ -1,12 +1,14 @@
 /*
- * Design tokens. Single source for colour, type family, radius and the semantic roles.
+ * Design tokens. Single source for colour, type family, spacing, radius
+ * and the semantic roles.
  *
  * Primitives (@theme) hold the raw values and generate Tailwind utilities
- * such as bg-brand-green-700. Only this foundations layer refers to them
- * directly.
+ * such as bg-brand-green-700 and gap-8. Only this foundations layer refers
+ * to them directly.
  *
- * Semantic roles (:root) point at primitives. Components use only these,
- * through the shadcn utilities that globals.css maps to them.
+ * Semantic roles (:root) point at primitives. Components use colour roles
+ * through the shadcn utilities that globals.css maps to them, and spacing
+ * roles through utilities such as h-(--control-height).
  *
  * Primitives are prefixed brand- so they don't collide with Tailwind's
  * built-in colour names.
@@ -71,11 +73,15 @@
 @theme {
   /* Type families. globals.css self-hosts Geist, so the app and Storybook match. */
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono:
+    'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* iPad landscape canvas. Layouts target this size only. */
   --canvas-width: 1180px;
   --canvas-height: 820px;
+
+  /* Spacing base. Utilities such as gap-3 and px-6 are multiples of this. */
+  --spacing: 0.25rem;
 
   /* Radius scale, derived from --radius in :root. */
   --radius-sm: calc(var(--radius) * 0.6);
@@ -89,6 +95,12 @@
 
 :root {
   --radius: 0.625rem;
+
+  /* Shared spacing roles. Change these here, not in components. */
+  --control-height: calc(var(--spacing) * 12);
+  --field-inset: calc(var(--spacing) * 3);
+  --page-gutter-x: calc(var(--spacing) * 16);
+  --page-gutter-y: calc(var(--spacing) * 12);
 
   --background: var(--color-brand-white);
   --foreground: var(--color-brand-green-950);
