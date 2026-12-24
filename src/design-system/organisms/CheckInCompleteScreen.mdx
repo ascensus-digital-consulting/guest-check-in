@@ -1,0 +1,33 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './CheckInCompleteScreen.stories';
+
+<Meta of={Stories} />
+
+# CheckInCompleteScreen
+
+- **Classification:** organism
+- **Domain:** domain-specific
+- **Reuse scope:** application
+- **Responsibilities:** presentation, layout, interaction
+- **Semantic responsibility:** Presents the staff-facing confirmation after a scan when the guest's waiver is still valid.
+- **States:** valid waiver
+
+## Invariants
+
+- Faces the staff member. The guest is not the audience.
+- Shows "Check-in complete", the guest name, and that the waiver is still valid, including the signed date.
+- Offers a Done control that calls `onDone`.
+- Fills the iPad landscape canvas and centres its content.
+- Uses semantic design tokens for canvas width and page gutters.
+
+## Example
+
+```tsx
+<CheckInCompleteScreen
+  viewModel={{
+    guestName: 'Alex Chen',
+    waiverSignedOn: '18 June 2026',
+    onDone: () => {},
+  }}
+/>
+```

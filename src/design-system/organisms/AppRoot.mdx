@@ -1,0 +1,39 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './AppRoot.stories';
+
+<Meta of={Stories} />
+
+# AppRoot
+
+- **Classification:** organism
+- **Domain:** domain-specific
+- **Reuse scope:** application
+- **Responsibilities:** presentation, layout, interaction
+- **Semantic responsibility:** Coordinates the check-in screens on the iPad canvas. Shows welcome or check-in complete, one at a time.
+- **States:** welcome, check-in complete
+
+## Invariants
+
+- Renders one screen at a time.
+- Welcome shows `WelcomeScreen`.
+- Check-in complete shows `CheckInCompleteScreen` with the guest name and waiver signed date.
+- Builds the `CheckInCompleteScreen` view model, including `onDone`. The page supplies only serializable data.
+- Done returns to welcome.
+- After 10 seconds on check-in complete, returns to welcome.
+- Fills the iPad landscape canvas through the screen it renders.
+
+## Example
+
+```tsx
+<AppRoot viewModel={{ screen: 'welcome' }} />
+
+<AppRoot
+  viewModel={{
+    screen: 'checkInComplete',
+    checkInCompleteScreen: {
+      guestName: 'Alex Chen',
+      waiverSignedOn: '18 June 2026',
+    },
+  }}
+/>
+```
