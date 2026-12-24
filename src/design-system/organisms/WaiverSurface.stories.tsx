@@ -1,47 +1,23 @@
-import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { WaiverSurface, type WaiverSurfaceViewModel } from './WaiverSurface';
 
 const emptyViewModel: WaiverSurfaceViewModel = {
   guestName: 'Alex Chen',
-  emailField: {
-    value: '',
-    onChange: fn(),
-  },
-  phoneNumberField: {
-    value: '',
-    onChange: fn(),
-  },
-  agreement: {
-    checked: false,
-    onChange: fn(),
-  },
   onAgree: fn(),
 };
 
-function InteractiveWaiverSurface({
-  guestName,
-  onAgree,
-}: Readonly<{
-  guestName: string;
-  onAgree: () => void;
-}>) {
-  const [email, setEmail] = React.useState('');
-  const [phoneNumber, setPhoneNumber] = React.useState('');
-  const [agreed, setAgreed] = React.useState(false);
+function fillInput(input: HTMLElement, value: string) {
+  const field = input as HTMLInputElement;
+  const valueSetter = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    'value',
+  )?.set;
 
-  return (
-    <WaiverSurface
-      viewModel={{
-        guestName,
-        emailField: { value: email, onChange: setEmail },
-        phoneNumberField: { value: phoneNumber, onChange: setPhoneNumber },
-        agreement: { checked: agreed, onChange: setAgreed },
-        onAgree,
-      }}
-    />
-  );
+  field.focus();
+  valueSetter?.call(field, value);
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  field.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
 const meta = {
@@ -112,45 +88,46 @@ export const NamedGuest: Story = {
 };
 
 export const Filled: Story = {
-  args: {
-    viewModel: {
-      ...emptyViewModel,
-      emailField: {
-        value: 'alex.chen@example.com',
-        onChange: fn(),
-      },
-      phoneNumberField: {
-        value: '604-555-0148',
-        onChange: fn(),
-      },
-      agreement: {
-        checked: true,
-        onChange: fn(),
-      },
-    },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    fillInput(canvas.getByLabelText('Email'), 'alex.chen@example.com');
+    fillInput(canvas.getByLabelText('Phone number'), '604-555-0148');
+    await userEvent.click(
+      canvas.getByRole('checkbox', {
+        name: 'I have read and agree to the waiver',
+      }),
+    );
+    await expect(canvas.getByLabelText('Email')).toHaveValue(
+      'alex.chen@example.com',
+    );
+    await expect(canvas.getByLabelText('Phone number')).toHaveValue(
+      '604-555-0148',
+    );
+    await expect(
+      canvas.getByRole('checkbox', {
+        name: 'I have read and agree to the waiver',
+      }),
+    ).toBeChecked();
   },
 };
 
 export const Invalid: Story = {
-  args: {
-    viewModel: {
-      ...emptyViewModel,
-      emailField: {
-        value: 'alex.chen',
-        error: 'Enter an email address, such as name@example.com',
-        onChange: fn(),
-      },
-      phoneNumberField: {
-        value: '555',
-        error: 'Enter a phone number, such as 604-555-0148',
-        onChange: fn(),
-      },
-      agreement: {
-        checked: false,
-        error: 'Agree to the waiver to continue',
-        onChange: fn(),
-      },
-    },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    fillInput(canvas.getByLabelText('Email'), 'alex.chen');
+    fillInput(canvas.getByLabelText('Phone number'), '555');
+    await userEvent.click(canvas.getByRole('button', { name: 'Agree' }));
+    await expect(
+      canvas.getByText('Enter an email address, such as name@example.com'),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText('Enter a phone number, such as 604-555-0148'),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText('Agree to the waiver to continue'),
+    ).toBeVisible();
+    await expect(canvas.getByLabelText('Email')).toHaveValue('alex.chen');
+    await expect(canvas.getByLabelText('Phone number')).toHaveValue('555');
   },
 };
 
@@ -170,25 +147,22 @@ export const CompletesForm: Story = {
       onAgree: fn(),
     },
   },
-  render: (args) => (
-    <InteractiveWaiverSurface
-      guestName={args.viewModel.guestName}
-      onAgree={args.viewModel.onAgree}
-    />
-  ),
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await userEvent.type(
-      canvas.getByLabelText('Email'),
-      'alex.chen@example.com',
-    );
-    await userEvent.type(canvas.getByLabelText('Phone number'), '604-555-0148');
+    fillInput(canvas.getByLabelText('Email'), 'alex.chen@example.com');
+    fillInput(canvas.getByLabelText('Phone number'), '604-555-0148');
     await userEvent.click(
       canvas.getByRole('checkbox', {
         name: 'I have read and agree to the waiver',
       }),
     );
     await userEvent.click(canvas.getByRole('button', { name: 'Agree' }));
-    await expect(args.viewModel.onAgree).toHaveBeenCalled();
+    await waitFor(async () => {
+      await expect(args.viewModel.onAgree).toHaveBeenCalledWith({
+        email: 'alex.chen@example.com',
+        phoneNumber: '604-555-0148',
+        agreed: true,
+      });
+    });
   },
 };

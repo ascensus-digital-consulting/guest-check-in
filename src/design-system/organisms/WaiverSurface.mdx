@@ -20,7 +20,8 @@ import * as Stories from './WaiverSurface.stories';
 - Separates waiver paragraphs with extra space after each paragraph except the last.
 - Places the agreement checkbox and Agree control after the waiver, so they are reachable only after the waiver has been available to read.
 - Offers a checkbox to confirm agreement and an Agree control that submits the form.
-- Composes Container, Heading, FormField, Input, Panel, Checkbox, Label and Button.
+- Owns the waiver form with react-hook-form and a schema. Email and phone number bind through ControlledFormField.
+- Composes Container, Heading, ControlledFormField, Input, Panel, Checkbox, Label and Button.
 - Fills the iPad landscape canvas.
 
 ## Example
@@ -29,9 +30,6 @@ import * as Stories from './WaiverSurface.stories';
 <WaiverSurface
   viewModel={{
     guestName: 'Christopher Marsh',
-    emailField: { value: '', onChange: () => {} },
-    phoneNumberField: { value: '', onChange: () => {} },
-    agreement: { checked: false, onChange: () => {} },
     onAgree: () => {},
   }}
 />

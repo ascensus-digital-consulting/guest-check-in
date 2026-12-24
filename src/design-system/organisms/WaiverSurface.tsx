@@ -1,5 +1,8 @@
 'use client';
 
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm } from 'react-hook-form';
+import { z } from 'zod';
 import { Button } from '@/design-system/atoms/content/Button';
 import { Checkbox } from '@/design-system/atoms/content/Checkbox';
 import { Heading } from '@/design-system/atoms/content/Heading';
@@ -7,26 +10,26 @@ import { Input } from '@/design-system/atoms/content/Input';
 import { Label } from '@/design-system/atoms/content/Label';
 import { Panel } from '@/design-system/atoms/content/Panel';
 import { Container } from '@/design-system/atoms/layout/Container';
-import { FormField } from '@/design-system/molecules/FormField';
+import { ControlledFormField } from '@/design-system/molecules/ControlledFormField';
 
-export type WaiverSurfaceFieldViewModel = {
-  value: string;
-  error?: string;
-  onChange: (value: string) => void;
-};
+const waiverFormSchema = z.object({
+  email: z.email('Enter an email address, such as name@example.com'),
+  phoneNumber: z
+    .string()
+    .trim()
+    .refine((value) => value.replace(/\D/g, '').length >= 10, {
+      message: 'Enter a phone number, such as 604-555-0148',
+    }),
+  agreed: z.boolean().refine((value) => value, {
+    message: 'Agree to the waiver to continue',
+  }),
+});
 
-export type WaiverSurfaceAgreementViewModel = {
-  checked: boolean;
-  error?: string;
-  onChange: (checked: boolean) => void;
-};
+export type WaiverFormValues = z.infer<typeof waiverFormSchema>;
 
 export type WaiverSurfaceViewModel = {
   guestName: string;
-  emailField: WaiverSurfaceFieldViewModel;
-  phoneNumberField: WaiverSurfaceFieldViewModel;
-  agreement: WaiverSurfaceAgreementViewModel;
-  onAgree: () => void;
+  onAgree: (values: WaiverFormValues) => void;
 };
 
 function waiverParagraphs(guestName: string) {
@@ -49,41 +52,41 @@ export function WaiverSurface({
 }: Readonly<{
   viewModel: WaiverSurfaceViewModel;
 }>) {
-  const agreementErrorId = viewModel.agreement.error
-    ? 'waiver-agreement-error'
-    : undefined;
+  const { control, handleSubmit } = useForm<WaiverFormValues>({
+    resolver: zodResolver(waiverFormSchema),
+    defaultValues: {
+      email: '',
+      phoneNumber: '',
+      agreed: false,
+    },
+  });
 
   return (
     <Container>
       <Heading>Sign the waiver</Heading>
       <form
         className="flex w-full flex-col gap-8"
-        onSubmit={(event) => {
-          event.preventDefault();
-          viewModel.onAgree();
-        }}
+        noValidate
+        onSubmit={handleSubmit((values) => viewModel.onAgree(values))}
       >
         <div className="flex w-full gap-8">
           <div className="min-w-0 flex-1">
-            <FormField label="Email" error={viewModel.emailField.error}>
+            <ControlledFormField control={control} label="Email" name="email">
               {(field) => (
                 <Input
                   {...field}
                   autoComplete="email"
                   inputMode="email"
                   type="email"
-                  value={viewModel.emailField.value}
-                  onChange={(event) =>
-                    viewModel.emailField.onChange(event.target.value)
-                  }
                 />
               )}
-            </FormField>
+            </ControlledFormField>
           </div>
           <div className="min-w-0 flex-1">
-            <FormField
+            <ControlledFormField
+              control={control}
               label="Phone number"
-              error={viewModel.phoneNumberField.error}
+              name="phoneNumber"
             >
               {(field) => (
                 <Input
@@ -91,13 +94,9 @@ export function WaiverSurface({
                   autoComplete="tel"
                   inputMode="tel"
                   type="tel"
-                  value={viewModel.phoneNumberField.value}
-                  onChange={(event) =>
-                    viewModel.phoneNumberField.onChange(event.target.value)
-                  }
                 />
               )}
-            </FormField>
+            </ControlledFormField>
           </div>
         </div>
         <Panel>
@@ -107,26 +106,44 @@ export function WaiverSurface({
             ))}
           </div>
         </Panel>
-        <div className="grid gap-3">
-          <Label className="items-start gap-3 text-base">
-            <Checkbox
-              aria-describedby={agreementErrorId}
-              aria-invalid={Boolean(viewModel.agreement.error)}
-              checked={viewModel.agreement.checked}
-              className="mt-0.5"
-              required
-              onCheckedChange={(checked) =>
-                viewModel.agreement.onChange(checked === true)
-              }
-            />
-            I have read and agree to the waiver
-          </Label>
-          {viewModel.agreement.error && (
-            <p className="text-base text-destructive" id={agreementErrorId}>
-              {viewModel.agreement.error}
-            </p>
-          )}
-        </div>
+        <Controller
+          control={control}
+          name="agreed"
+          render={({ field, fieldState }) => {
+            const agreementErrorId = fieldState.error
+              ? 'waiver-agreement-error'
+              : undefined;
+
+            return (
+              <div className="grid gap-3">
+                <Label className="items-start gap-3 text-base">
+                  <Checkbox
+                    aria-describedby={agreementErrorId}
+                    aria-invalid={Boolean(fieldState.error)}
+                    checked={field.value}
+                    className="mt-0.5"
+                    name={field.name}
+                    onBlur={field.onBlur}
+                    onCheckedChange={(checked) =>
+                      field.onChange(checked === true)
+                    }
+                    ref={field.ref}
+                    required
+                  />
+                  I have read and agree to the waiver
+                </Label>
+                {fieldState.error && (
+                  <p
+                    className="text-base text-destructive"
+                    id={agreementErrorId}
+                  >
+                    {fieldState.error.message}
+                  </p>
+                )}
+              </div>
+            );
+          }}
+        />
         <div className="flex justify-center">
           <Button type="submit">Agree</Button>
         </div>
