@@ -7,7 +7,7 @@ alwaysApply: true
 
 Once a component exists, its props are locked. Leave that public contract unchanged.
 
-When a screen needs more flexibility, wrap the existing component. The wrapper owns the new API and behaviour.
+When a surface needs more flexibility, wrap the existing component. The wrapper owns the new API and behaviour.
 
 ```tsx
 // FormField props stay as they are.

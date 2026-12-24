@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
-import { CheckInCompleteScreen } from './CheckInCompleteScreen';
+import { CheckInCompleteSurface } from './CheckInCompleteSurface';
 
 const meta = {
-  title: 'Organisms/CheckInCompleteScreen',
-  component: CheckInCompleteScreen,
+  title: 'Organisms/CheckInCompleteSurface',
+  component: CheckInCompleteSurface,
   parameters: { layout: 'fullscreen' },
   args: {
     viewModel: {
@@ -13,7 +13,7 @@ const meta = {
       onDone: fn(),
     },
   },
-} satisfies Meta<typeof CheckInCompleteScreen>;
+} satisfies Meta<typeof CheckInCompleteSurface>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

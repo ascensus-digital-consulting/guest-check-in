@@ -11,7 +11,7 @@ const meta = {
   args: {
     children: (
       <>
-        <Heading>Screen title</Heading>
+        <Heading>Surface title</Heading>
         <Text>Supporting copy sits in the centred canvas column.</Text>
       </>
     ),
@@ -26,7 +26,7 @@ export const Default: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('main')).toBeVisible();
     await expect(
-      canvas.getByRole('heading', { name: 'Screen title' }),
+      canvas.getByRole('heading', { name: 'Surface title' }),
     ).toBeVisible();
   },
 };

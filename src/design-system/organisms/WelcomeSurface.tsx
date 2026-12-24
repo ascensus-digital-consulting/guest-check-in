@@ -2,7 +2,7 @@ import Image from 'next/image';
 import { Heading } from '@/design-system/atoms/content/Heading';
 import { Container } from '@/design-system/atoms/layout/Container';
 
-export function WelcomeScreen() {
+export function WelcomeSurface() {
   return (
     <Container>
       <Image

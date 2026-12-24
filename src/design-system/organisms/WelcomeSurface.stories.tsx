@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { WelcomeScreen } from './WelcomeScreen';
+import { WelcomeSurface } from './WelcomeSurface';
 
 const meta = {
-  title: 'Organisms/WelcomeScreen',
-  component: WelcomeScreen,
+  title: 'Organisms/WelcomeSurface',
+  component: WelcomeSurface,
   parameters: { layout: 'fullscreen' },
-} satisfies Meta<typeof WelcomeScreen>;
+} satisfies Meta<typeof WelcomeSurface>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

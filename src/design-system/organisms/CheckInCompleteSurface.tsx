@@ -5,16 +5,16 @@ import { Heading } from '@/design-system/atoms/content/Heading';
 import { Text } from '@/design-system/atoms/content/Text';
 import { Container } from '@/design-system/atoms/layout/Container';
 
-export type CheckInCompleteScreenViewModel = {
+export type CheckInCompleteSurfaceViewModel = {
   guestName: string;
   waiverSignedOn: string;
   onDone: () => void;
 };
 
-export function CheckInCompleteScreen({
+export function CheckInCompleteSurface({
   viewModel,
 }: Readonly<{
-  viewModel: CheckInCompleteScreenViewModel;
+  viewModel: CheckInCompleteSurfaceViewModel;
 }>) {
   return (
     <Container>

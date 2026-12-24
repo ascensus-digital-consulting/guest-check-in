@@ -1,13 +1,13 @@
 'use client';
 
-import { CheckInCompleteScreen } from './CheckInCompleteScreen';
-import { WelcomeScreen } from './WelcomeScreen';
+import { CheckInCompleteSurface } from './CheckInCompleteSurface';
+import { WelcomeSurface } from './WelcomeSurface';
 
 export function AppRoot() {
   return (
     <>
-      <WelcomeScreen />
-      <CheckInCompleteScreen
+      <WelcomeSurface />
+      <CheckInCompleteSurface
         viewModel={{
           guestName: 'John Doe',
           waiverSignedOn: '2026-01-01',

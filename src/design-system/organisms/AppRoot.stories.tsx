@@ -13,15 +13,15 @@ type Story = StoryObj<typeof meta>;
 
 export const Idle: Story = {
   args: {
-    viewModel: { screen: 'welcome' },
+    viewModel: { surface: 'welcome' },
   },
 };
 
 export const CheckInComplete: Story = {
   args: {
     viewModel: {
-      screen: 'checkInComplete',
-      checkInCompleteScreen: {
+      surface: 'checkInComplete',
+      checkInCompleteSurface: {
         guestName: 'Alex Chen',
         waiverSignedOn: '18 June 2026',
       },
@@ -32,8 +32,8 @@ export const CheckInComplete: Story = {
 export const DoneReturnsToWelcome: Story = {
   args: {
     viewModel: {
-      screen: 'checkInComplete',
-      checkInCompleteScreen: {
+      surface: 'checkInComplete',
+      checkInCompleteSurface: {
         guestName: 'Alex Chen',
         waiverSignedOn: '18 June 2026',
       },
