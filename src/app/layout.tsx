@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Guest check-in',
-  description: 'Guest check-in for RRGC',
+  title: 'Richmond Rod and Gun Club',
+  description: 'Guest check-in for Richmond Rod and Gun Club',
 };
 
 export const viewport: Viewport = {

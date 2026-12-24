@@ -8,8 +8,8 @@ const PRODUCT_STEPS = [
   { step: 8, use: 'Form and section stacks' },
   { step: 12, use: 'Control height, page gutter y' },
   { step: 16, use: 'Page gutter x, page column gap' },
-  { step: 20, use: 'Logo height' },
   { step: 24, use: 'Textarea min height' },
+  { step: 48, use: 'Welcome logo size' },
 ] as const;
 
 const ROLES = [

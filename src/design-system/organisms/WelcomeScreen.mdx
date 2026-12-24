@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './WelcomeScreen.stories';
+
+<Meta of={Stories} />
+
+# WelcomeScreen
+
+- **Classification:** organism
+- **Domain:** domain-specific
+- **Reuse scope:** application
+- **Responsibilities:** presentation, layout
+- **Semantic responsibility:** Presents the idle check-in surface: the club logo and welcome heading on the iPad canvas.
+- **States:** idle
+
+## Invariants
+
+- Shows the Richmond Rod and Gun Club logo with an accessible name.
+- Shows the heading "Welcome to Richmond Rod and Gun Club".
+- Fills the iPad landscape canvas and centres its content.
+- Uses semantic design tokens for canvas width and page gutters.
+
+## Example
+
+```tsx
+<WelcomeScreen />
+```
