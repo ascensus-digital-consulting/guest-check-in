@@ -12,6 +12,12 @@ import * as Stories from './ControlledFormField.stories';
 - **Semantic responsibility:** Connects a react-hook-form field to FormField, including value, handlers, ref and validation feedback.
 - **States:** default, optional, invalid
 
+## API
+
+ControlledFormField is FormField with react-hook-form binding. The shared API is `description`, `label`, `optional`, and the same render prop. Spread `field` onto the control.
+
+It adds `control` and `name` from `useForm`, and optional `rules`. `error` comes from the form, so it is not a prop. The render prop still receives FormField's `field` wiring, plus `value`, `onChange`, `onBlur`, `name` and `ref`.
+
 ## Invariants
 
 - Wraps FormField. Label, description, optional marking and error presentation stay in FormField.
@@ -24,7 +30,21 @@ import * as Stories from './ControlledFormField.stories';
 ## Example
 
 ```tsx
-<ControlledFormField name="email" control={control} label="Email">
-  {(control) => <Input type="email" {...control} />}
+<ControlledFormField
+  description="We never share it."
+  label="Email"
+  control={control}
+  name="email"
+>
+  {(field) => <Input type="email" {...field} />}
+</ControlledFormField>
+
+<ControlledFormField
+  label="Company"
+  optional
+  control={control}
+  name="company"
+>
+  {(field) => <Input {...field} />}
 </ControlledFormField>
 ```

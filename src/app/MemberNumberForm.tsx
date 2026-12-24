@@ -39,12 +39,12 @@ export function MemberNumberForm() {
         })}
       >
         <ControlledFormField
-          name="memberNumber"
-          control={control}
           label="Member number"
+          control={control}
+          name="memberNumber"
         >
-          {(controlProps) => (
-            <Input autoComplete="off" placeholder="123456" {...controlProps} />
+          {(field) => (
+            <Input autoComplete="off" placeholder="123456" {...field} />
           )}
         </ControlledFormField>
         <Button type="submit" className="w-full">

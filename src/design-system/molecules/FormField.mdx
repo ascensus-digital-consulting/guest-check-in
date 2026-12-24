@@ -12,6 +12,12 @@ import * as Stories from './FormField.stories';
 - **Semantic responsibility:** Coordinates a field control, its label, instructions and validation feedback.
 - **States:** default, optional, invalid
 
+## API
+
+FormField is the field molecule. It owns `description`, `label`, `optional`, `error`, and a render prop. The render prop receives `field`: `id`, `aria-describedby`, `aria-invalid` and `required`. Spread `field` onto the control.
+
+Use FormField when the field is not registered with react-hook-form. When it is, use ControlledFormField. That molecule keeps this API and adds the form binding.
+
 ## Invariants
 
 - Fields are required unless marked optional. Optional fields show "(optional)" in the label.
@@ -24,11 +30,11 @@ import * as Stories from './FormField.stories';
 ## Example
 
 ```tsx
-<FormField label="Email" description="We never share it." error={errors.email?.message}>
-  {(control) => <Input type="email" {...control} />}
+<FormField description="We never share it." label="Email">
+  {(field) => <Input type="email" {...field} />}
 </FormField>
 
 <FormField label="Company" optional>
-  {(control) => <Input {...control} />}
+  {(field) => <Input {...field} />}
 </FormField>
 ```

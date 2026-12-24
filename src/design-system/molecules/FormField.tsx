@@ -14,8 +14,8 @@ export type FormFieldProps = {
   error?: string;
   /** Fields are required unless marked optional. */
   optional?: boolean;
-  /** Receives the wiring the control needs. Any control can be used. */
-  children: (control: FormFieldControlProps) => React.ReactNode;
+  /** Receives the wiring the field control needs. Any compatible control can be used. */
+  children: (field: FormFieldControlProps) => React.ReactNode;
 };
 
 export function FormField({
