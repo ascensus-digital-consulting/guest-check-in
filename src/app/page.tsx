@@ -9,7 +9,7 @@ export default function Home() {
           src="/brand/rrgc-logo.svg"
           alt="RRGC"
           width={64}
-          height={62}
+          height={64}
           className="h-20 w-auto self-start"
           unoptimized
         />
