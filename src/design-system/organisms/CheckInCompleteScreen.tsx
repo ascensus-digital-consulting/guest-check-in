@@ -20,7 +20,7 @@ export function CheckInCompleteScreen({
         {viewModel.guestName}
       </p>
       <p className="text-center text-xl">
-        Waiver previouslysigned on {viewModel.waiverSignedOn}.
+        Waiver previously signed on {viewModel.waiverSignedOn}.
       </p>
       <Button type="button" onClick={viewModel.onDone}>
         Done
