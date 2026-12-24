@@ -14,6 +14,9 @@ A maintainable, code-native design system that can be built and extended directl
 - Build incrementally against real screens. Do not build a speculative component library.
 - Approved design decisions constrain production work. Visual identity and material changes to design conventions need explicit owner sign-off.
 - shadcn/ui is a starting point for accessible implementation, not an imposed visual identity.
+- Components are dumb. They render from props. Event handlers arrive as props so they can be mocked.
+- Pages provide a view model structured like the page's component hierarchy. Each component binds to its sub-view model.
+- Once a component exists, its props are locked. Extend behaviour by wrapping.
 
 Stack: React, TypeScript, Next.js, Tailwind CSS, shadcn/ui, Storybook, Playwright. Check existing dependencies and conventions before adding tooling.
 
@@ -21,14 +24,14 @@ Stack: React, TypeScript, Next.js, Tailwind CSS, shadcn/ui, Storybook, Playwrigh
 
 Classify by a component's externally observable semantic responsibility and public contract. Child count, complexity, reuse frequency and name do not determine classification.
 
-| Level       | Responsibility                                                           | Examples                                                |
-| ----------- | ------------------------------------------------------------------------ | ------------------------------------------------------- |
-| Foundations | Design primitives and conventions. Not React components.                 | Colour, typography, spacing, elevation, motion, canvas  |
-| Atoms       | A single content or layout primitive. May encapsulate complex internals. | Button, Input, Badge, DatePicker, Box, Stack, Grid      |
-| Molecules   | Coordinates distinct elements into one cohesive interface function.      | FormField, SearchControl, Card with header/body/actions |
-| Organisms   | A distinct interface region supporting a broader user activity.          | NavigationBar, LoginForm, DataTable                     |
-| Templates   | Structural arrangement of major view regions, independent of content.    | DashboardLayout, MasterDetailLayout                     |
-| Pages       | A concrete application view with contextual data and behaviour.          | CustomerDashboard, AccountSettings                      |
+| Level       | Responsibility                                                             | Examples                                                |
+| ----------- | -------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Foundations | Design primitives and conventions. Not React components.                   | Colour, typography, spacing, elevation, motion, canvas  |
+| Atoms       | A single content or layout primitive. May encapsulate complex internals.   | Button, Input, Badge, DatePicker, Box, Stack, Grid      |
+| Molecules   | Coordinates distinct elements into one cohesive interface function.        | FormField, SearchControl, Card with header/body/actions |
+| Organisms   | A distinct interface region supporting a broader user activity.            | NavigationBar, LoginForm, DataTable                     |
+| Templates   | Structural arrangement of major view regions, independent of content.      | DashboardLayout, MasterDetailLayout                     |
+| Pages       | A concrete application view that provides its component tree's view model. | CustomerDashboard, AccountSettings                      |
 
 Boundary cases:
 
@@ -98,7 +101,7 @@ The application runs only on iPad in landscape. The design canvas is 1180 × 820
 
 ## 6. Component contracts
 
-Search existing components before creating one. Extend an established contract before duplicating it.
+Search existing components before creating one. Reuse an established contract. If a screen needs more than an existing component provides, wrap that component. Leave the original props unchanged.
 
 Each shared component has a colocated `<Name>.mdx` file, next to its code and stories, documenting:
 
@@ -130,7 +133,11 @@ Example, for a molecule:
 - Supports any compatible field control without importing domain components.
 ```
 
-Do not add variants, abstractions or configuration without a demonstrated need. Before changing a shared component for one screen, check its other consumers.
+Do not add variants, abstractions or configuration without a demonstrated need. Before wrapping or composing a shared component for one screen, check its other consumers.
+
+Once a component exists, its public props are locked. Wrap it to add behaviour, so the original component stays closed to modification and open to extension through composition.
+
+Refactoring may extract common functionality into a potentially non-public component when the original component is comprehensively covered by tests, and those tests confirm the public contract is unchanged.
 
 ### Base components
 
@@ -138,8 +145,16 @@ Base components are shadcn source files imported into `src/design-system/base/`.
 
 - Never edit a base file. Changing one is a bug in our process.
 - Create our own component by wrapping the base component in `src/design-system/atoms/`, with a colocated `<Name>.mdx`.
-- Wrappers own the public API. Changes to our API happen in the wrapper, not the base file.
+- Wrappers own the public API. Extend our components by wrapping them. Leave an existing component's props unchanged.
 - To update a base component, re-run `shadcn add` and review the diff. Base components that are not wrapped are not used by the application.
+
+## 6.1 Dumb components and view models
+
+All components are dumb. They present the data and handlers they receive.
+
+If a component needs an event handler, that handler is a prop.
+
+A page provides one view model. That view model is structured in the same way as the component hierarchy on the page, so sub-view models can be passed down. Each component binds to the view model it receives. That binding is the abstraction used for testing and compartmentalization.
 
 ## 7. Storybook
 

@@ -1,0 +1,22 @@
+---
+description: Lock component props after creation; extend by wrapping
+alwaysApply: true
+---
+
+# Open-closed components
+
+Once a component exists, its props are locked. Leave that public contract unchanged.
+
+When a screen needs more flexibility, wrap the existing component. The wrapper owns the new API and behaviour.
+
+```tsx
+// FormField props stay as they are.
+<FormField label="Email">{(field) => <Input {...field} />}</FormField>
+
+// ControlledFormField wraps FormField and adds form binding.
+<ControlledFormField label="Email" control={control} name="email">
+  {(field) => <Input {...field} />}
+</ControlledFormField>
+```
+
+Refactoring may extract shared internals into a new, possibly non-public component when the original component is comprehensively covered by tests and those tests still prove the public contract is unchanged.

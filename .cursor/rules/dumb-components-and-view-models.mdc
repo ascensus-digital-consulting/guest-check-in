@@ -1,0 +1,50 @@
+---
+description: Components are dumb and bind to page-level view models
+alwaysApply: true
+---
+
+# Dumb components and view models
+
+All components are dumb. They render from the props they receive.
+
+If a component needs an event handler, receive it as a prop so tests can mock it.
+
+Pages provide the view model. Structure that view model to match the page's component hierarchy, so each component receives its own sub-view model.
+
+Bind the view model to the component. That binding is the abstraction boundary for testing and compartmentalization.
+
+```tsx
+type GuestCheckInPageViewModel = {
+  memberNumberForm: MemberNumberFormViewModel;
+};
+
+type MemberNumberFormViewModel = {
+  memberNumber: string;
+  error?: string;
+  onMemberNumberChange: (value: string) => void;
+  onSubmit: () => void;
+};
+
+function GuestCheckInPage({
+  viewModel,
+}: {
+  viewModel: GuestCheckInPageViewModel;
+}) {
+  return <MemberNumberForm viewModel={viewModel.memberNumberForm} />;
+}
+
+function MemberNumberForm({
+  viewModel,
+}: {
+  viewModel: MemberNumberFormViewModel;
+}) {
+  return (
+    <form onSubmit={viewModel.onSubmit}>
+      <Input
+        value={viewModel.memberNumber}
+        onChange={(event) => viewModel.onMemberNumberChange(event.target.value)}
+      />
+    </form>
+  );
+}
+```
