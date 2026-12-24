@@ -17,8 +17,8 @@ import * as Stories from './CheckInCompleteScreen.stories';
 - Faces the staff member. The guest is not the audience.
 - Shows "Check-in complete", the guest name, and that the waiver is still valid, including the signed date.
 - Offers a Done control that calls `onDone`.
+- Composes Container for the iPad landscape canvas, Heading for the title, and Text for the guest name and waiver note.
 - Fills the iPad landscape canvas and centres its content.
-- Uses semantic design tokens for canvas width and page gutters.
 
 ## Example
 
@@ -31,3 +31,5 @@ import * as Stories from './CheckInCompleteScreen.stories';
   }}
 />
 ```
+
+CheckInCompleteScreen places Heading, Text and the Done control inside Container.

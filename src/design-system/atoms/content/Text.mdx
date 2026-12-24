@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './Text.stories';
+
+<Meta of={Stories} />
+
+# Text
+
+- **Classification:** atom, content
+- **Domain:** domain-agnostic
+- **Reuse scope:** application
+- **Responsibilities:** presentation
+- **Semantic responsibility:** Supporting copy on a check-in screen.
+- **States:** body, emphasis
+
+## Invariants
+
+- Renders a paragraph.
+- Centres the copy.
+- Body is the default. Emphasis is the stronger style used for a guest name.
+
+## Example
+
+```tsx
+<Text variant="emphasis">Alex Chen</Text>
+<Text>Waiver previously signed on 18 June 2026.</Text>
+```

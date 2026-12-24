@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './Container.stories';
+
+<Meta of={Stories} />
+
+# Container
+
+- **Classification:** atom, layout
+- **Domain:** domain-agnostic
+- **Reuse scope:** application
+- **Responsibilities:** layout
+- **Semantic responsibility:** Places screen content on the iPad landscape canvas: canvas width, page gutters, and a centred vertical stack.
+- **States:** default
+
+## Invariants
+
+- Renders a `main` landmark.
+- Fills the viewport height and constrains width to the iPad landscape canvas.
+- Uses semantic design tokens for canvas width and page gutters.
+- Centres its children in a vertical stack. It draws no visual surface of its own.
+- Renders the same way whatever content it contains.
+
+## Example
+
+```tsx
+<Container>
+  <Heading>Check-in complete</Heading>
+  <Text>Waiver previously signed on 18 June 2026.</Text>
+</Container>
+```

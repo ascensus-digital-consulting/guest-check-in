@@ -1,8 +1,10 @@
 import Image from 'next/image';
+import { Heading } from '@/design-system/atoms/content/Heading';
+import { Container } from '@/design-system/atoms/layout/Container';
 
 export function WelcomeScreen() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-(--canvas-width) flex-col items-center justify-center gap-8 px-(--page-gutter-x) py-(--page-gutter-y)">
+    <Container>
       <Image
         src="/brand/rrgc-logo.svg"
         alt="Richmond Rod and Gun Club"
@@ -12,9 +14,7 @@ export function WelcomeScreen() {
         preload
         unoptimized
       />
-      <h1 className="text-center text-4xl font-semibold">
-        Welcome to Richmond Rod and Gun Club
-      </h1>
-    </main>
+      <Heading>Welcome to Richmond Rod and Gun Club</Heading>
+    </Container>
   );
 }
