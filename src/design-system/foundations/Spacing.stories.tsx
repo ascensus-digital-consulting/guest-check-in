@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 const PRODUCT_STEPS = [
   { step: 2, use: 'Button gap' },
   { step: 3, use: 'Field inset, FormField gap' },
-  { step: 6, use: 'Button padding, Checkbox size' },
+  { step: 6, use: 'Button padding, Checkbox size, waiver paragraph gap' },
   { step: 8, use: 'Form and section stacks' },
   { step: 12, use: 'Control height, page gutter y' },
   { step: 16, use: 'Page gutter x, page column gap' },

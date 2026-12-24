@@ -64,11 +64,27 @@ export const NeedsSignature: Story = {
     ).toBeVisible();
     await expect(canvas.getByLabelText('Email')).toBeVisible();
     await expect(canvas.getByLabelText('Phone number')).toBeVisible();
+    const firstParagraph = canvas.getByText(
+      'I, Alex Chen, agree to the following terms as a guest of Richmond Rod and Gun Club.',
+    );
+    const secondParagraph = canvas.getByText(
+      'I understand that participating in shooting sports and being present on club ranges involves inherent risks, including serious bodily injury and death. I voluntarily assume those risks.',
+    );
+    const lastParagraph = canvas.getByText(
+      'I have read this waiver, I understand it, and I agree to its terms.',
+    );
+    await expect(firstParagraph).toBeVisible();
+    await expect(secondParagraph).toBeVisible();
     await expect(
-      canvas.getByText(
-        'I, Alex Chen, agree to the following terms as a guest of Richmond Rod and Gun Club.',
-      ),
-    ).toBeVisible();
+      secondParagraph.getBoundingClientRect().top -
+        firstParagraph.getBoundingClientRect().bottom,
+    ).toBeGreaterThan(16);
+    const paragraphBeforeLast = lastParagraph.previousElementSibling;
+    await expect(paragraphBeforeLast).not.toBeNull();
+    await expect(
+      lastParagraph.getBoundingClientRect().top -
+        paragraphBeforeLast!.getBoundingClientRect().bottom,
+    ).toBeGreaterThan(16);
     await expect(
       canvas.getByRole('checkbox', {
         name: 'I have read and agree to the waiver',
