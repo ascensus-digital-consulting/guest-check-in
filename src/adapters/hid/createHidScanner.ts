@@ -10,16 +10,120 @@ export type HidScanner = Scanner & {
   attach: (node: HTMLTextAreaElement | null) => void;
 };
 
+const US_UNSHIFTED: Record<string, string> = {
+  Backquote: '`',
+  Backslash: '\\',
+  BracketLeft: '[',
+  BracketRight: ']',
+  Comma: ',',
+  Digit0: '0',
+  Digit1: '1',
+  Digit2: '2',
+  Digit3: '3',
+  Digit4: '4',
+  Digit5: '5',
+  Digit6: '6',
+  Digit7: '7',
+  Digit8: '8',
+  Digit9: '9',
+  Equal: '=',
+  Minus: '-',
+  Numpad0: '0',
+  Numpad1: '1',
+  Numpad2: '2',
+  Numpad3: '3',
+  Numpad4: '4',
+  Numpad5: '5',
+  Numpad6: '6',
+  Numpad7: '7',
+  Numpad8: '8',
+  Numpad9: '9',
+  NumpadAdd: '+',
+  NumpadDecimal: '.',
+  NumpadDivide: '/',
+  NumpadMultiply: '*',
+  NumpadSubtract: '-',
+  Period: '.',
+  Quote: "'",
+  Semicolon: ';',
+  Slash: '/',
+  Space: ' ',
+};
+
+const US_SHIFTED: Record<string, string> = {
+  Backquote: '~',
+  Backslash: '|',
+  BracketLeft: '{',
+  BracketRight: '}',
+  Comma: '<',
+  Digit0: ')',
+  Digit1: '!',
+  Digit2: '@',
+  Digit3: '#',
+  Digit4: '$',
+  Digit5: '%',
+  Digit6: '^',
+  Digit7: '&',
+  Digit8: '*',
+  Digit9: '(',
+  Equal: '+',
+  Minus: '_',
+  Period: '>',
+  Quote: '"',
+  Semicolon: ':',
+  Slash: '?',
+  Space: ' ',
+};
+
+for (let index = 0; index < 26; index += 1) {
+  const letter = String.fromCodePoint(65 + index);
+  US_UNSHIFTED[`Key${letter}`] = letter.toLowerCase();
+  US_SHIFTED[`Key${letter}`] = letter;
+}
+
 function log(event: string, facts?: Record<string, unknown>) {
   console.info('[kiosk:hid]', event, facts ?? {});
 }
 
-function characterFromKeyDown(event: KeyboardEvent) {
-  if (
+function isEnterKey(event: KeyboardEvent) {
+  return (
     event.key === 'Enter' ||
     event.code === 'Enter' ||
     event.code === 'NumpadEnter'
-  ) {
+  );
+}
+
+function characterFromUsCode(event: KeyboardEvent) {
+  if (!event.code) {
+    return undefined;
+  }
+  if (event.code.startsWith('Key')) {
+    const capsLock = event.getModifierState('CapsLock');
+    const upper = event.shiftKey !== capsLock;
+    return upper ? US_SHIFTED[event.code] : US_UNSHIFTED[event.code];
+  }
+  if (event.shiftKey) {
+    return US_SHIFTED[event.code] ?? US_UNSHIFTED[event.code];
+  }
+  return US_UNSHIFTED[event.code];
+}
+
+function characterFromKeyDown(event: KeyboardEvent) {
+  if (isEnterKey(event)) {
+    return '\n';
+  }
+  const fromCode = characterFromUsCode(event);
+  if (fromCode) {
+    return fromCode;
+  }
+  if (event.key.length === 1) {
+    return event.key;
+  }
+  return undefined;
+}
+
+function characterFromKeyPress(event: KeyboardEvent) {
+  if (isEnterKey(event)) {
     return '\n';
   }
   if (event.key.length === 1) {
@@ -45,6 +149,17 @@ function longerBuffer(left: string, right: string) {
   return left.length >= right.length ? left : right;
 }
 
+function preferredPayload(insertion: string, pressed: string, keyed: string) {
+  const longest = Math.max(insertion.length, pressed.length, keyed.length);
+  if (insertion.length === longest) {
+    return insertion;
+  }
+  if (pressed.length === longest) {
+    return pressed;
+  }
+  return keyed;
+}
+
 function letterCount(value: string) {
   return value.replace(/[^A-Za-z]/g, '').length;
 }
@@ -64,8 +179,11 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
   let inputCount = 0;
   let beforeInputCount = 0;
   let keyCount = 0;
+  let keyPressCount = 0;
   let unidentifiedKeyCount = 0;
+  let codePresentCount = 0;
   let keyBuffer = '';
+  let pressBuffer = '';
   let insertBuffer = '';
   let idleTimer: ReturnType<typeof setTimeout> | null = null;
   const handlers = new Set<ScanHandler>();
@@ -92,8 +210,11 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     inputCount = 0;
     beforeInputCount = 0;
     keyCount = 0;
+    keyPressCount = 0;
     unidentifiedKeyCount = 0;
+    codePresentCount = 0;
     keyBuffer = '';
+    pressBuffer = '';
     insertBuffer = '';
   }
 
@@ -106,14 +227,7 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
   }
 
   function capturedPayload() {
-    const inserted = insertionPayload();
-    if (inserted.length === 0) {
-      return keyBuffer;
-    }
-    if (keyBuffer.length > inserted.length) {
-      return keyBuffer;
-    }
-    return inserted;
+    return preferredPayload(insertionPayload(), pressBuffer, keyBuffer);
   }
 
   function notifyScanStart() {
@@ -129,6 +243,7 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     const currentFieldValue = fieldValue();
     const currentFieldLength = currentFieldValue.length;
     const currentKeyBufferLength = keyBuffer.length;
+    const currentPressBufferLength = pressBuffer.length;
     const currentInsertBufferLength = insertBuffer.length;
     if (value.length === 0) {
       log('scan-complete-empty');
@@ -141,17 +256,21 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     log('scan-complete', {
       durationMs: scanStartedAt === 0 ? undefined : Date.now() - scanStartedAt,
       keyCount,
+      keyPressCount,
       inputCount,
       beforeInputCount,
       maxGapMs,
       unidentifiedKeyCount,
+      codePresentCount,
       payloadLength: value.length,
       fieldLength: currentFieldLength,
       insertBufferLength: currentInsertBufferLength,
+      pressBufferLength: currentPressBufferLength,
       keyBufferLength: currentKeyBufferLength,
       hasAnsiHeader: value.includes('ANSI '),
       fieldHasAnsiHeader: currentFieldValue.includes('ANSI '),
       insertBufferHasAnsiHeader: insertBuffer.includes('ANSI '),
+      pressBufferHasAnsiHeader: pressBuffer.includes('ANSI '),
       keyBufferHasAnsiHeader: keyBuffer.includes('ANSI '),
       lineBreakCount: value.split(/[\n\r]/).length - 1,
       letterCount: letterCount(value),
@@ -214,12 +333,24 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
 
   function handleKeyDown(event: KeyboardEvent) {
     keyCount += 1;
+    if (event.code) {
+      codePresentCount += 1;
+    }
     if (event.key === 'Unidentified' || event.key === '') {
       unidentifiedKeyCount += 1;
     }
     const character = characterFromKeyDown(event);
     if (character) {
       keyBuffer += character;
+    }
+    sampleCapture();
+  }
+
+  function handleKeyPress(event: KeyboardEvent) {
+    keyPressCount += 1;
+    const character = characterFromKeyPress(event);
+    if (character) {
+      pressBuffer += character;
     }
     sampleCapture();
   }
@@ -252,6 +383,7 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     node.removeEventListener('beforeinput', handleBeforeInput);
     node.removeEventListener('input', handleInput);
     node.removeEventListener('keydown', handleKeyDown);
+    node.removeEventListener('keypress', handleKeyPress);
     node.removeEventListener('keyup', handleKeyUp);
     node.removeEventListener('blur', handleBlur);
     clearIdleTimer();
@@ -298,6 +430,7 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
       node.addEventListener('beforeinput', handleBeforeInput);
       node.addEventListener('input', handleInput);
       node.addEventListener('keydown', handleKeyDown);
+      node.addEventListener('keypress', handleKeyPress);
       node.addEventListener('keyup', handleKeyUp);
       node.addEventListener('blur', handleBlur);
       if (armed) {

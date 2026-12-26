@@ -240,6 +240,51 @@ export const CompletesFromBeforeInputWhenFieldDropsCharacters: Story = {
   },
 };
 
+export const CompletesFromKeyPressWhenFieldDropsCharacters: Story = {
+  play: async ({ canvasElement, args }) => {
+    const field = getCaptureField(canvasElement);
+    await armScanner(canvasElement);
+    for (const key of SINGLE_LINE_SCAN) {
+      field.dispatchEvent(
+        new KeyboardEvent('keypress', { bubbles: true, key }),
+      );
+    }
+    await expect(field).toHaveValue('');
+    await waitFor(async () => {
+      await expect(args.onScan).toHaveBeenCalledWith(SINGLE_LINE_SCAN);
+    }, SCAN_WAIT);
+  },
+};
+
+export const CompletesFromUsHidCodesWhenKeyIsUnidentified: Story = {
+  play: async ({ canvasElement, args }) => {
+    const field = getCaptureField(canvasElement);
+    await armScanner(canvasElement);
+    const codes = [
+      ['KeyA', true],
+      ['KeyB', true],
+      ['KeyC', true],
+      ['Digit1', false],
+      ['Digit2', false],
+      ['Digit3', false],
+    ] as const;
+    for (const [code, shiftKey] of codes) {
+      field.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          bubbles: true,
+          code,
+          key: 'Unidentified',
+          shiftKey,
+        }),
+      );
+    }
+    await expect(field).toHaveValue('');
+    await waitFor(async () => {
+      await expect(args.onScan).toHaveBeenCalledWith(SINGLE_LINE_SCAN);
+    }, SCAN_WAIT);
+  },
+};
+
 export const PrefersBeforeInputWhenKeystrokesHaveTheSameLength: Story = {
   play: async ({ canvasElement, args }) => {
     const field = getCaptureField(canvasElement);

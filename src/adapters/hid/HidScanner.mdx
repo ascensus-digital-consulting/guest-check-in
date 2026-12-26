@@ -21,9 +21,10 @@ HID adapter for the `Scanner` port. It is kiosk device I/O, not a design-system 
 - Completes a scan after a short pause with no further keystrokes. Enter is part of the payload.
 - Treats brief pauses between PDF417 lines, including Bluetooth keyboard-wedge gaps, as part of the same scan.
 - Samples the capture field on key activity as well as `input`, so a scan stays open while keystrokes are still arriving.
-- Builds the payload from `beforeinput` text, the capture field, and keydown characters.
-- Prefers the longer of the field and `beforeinput` buffers when those lengths tie with the keydown buffer.
-- Uses the keydown buffer when it is longer than the field and `beforeinput` buffers, including when the field drops characters.
+- Builds the payload from `beforeinput` text, the capture field, `keypress` characters, and keydown characters.
+- Reconstructs keydown characters from the US HID key code when the browser reports one.
+- Prefers the longest buffer. When lengths tie, prefers insertion text, then `keypress`, then keydown.
+- Uses a longer keydown or `keypress` buffer when the field drops characters.
 - Preserves line breaks in the payload.
 - Ignores an empty buffer.
 - After a completed scan, reports the raw payload to subscribers, clears the buffer, and keeps focus while armed.
