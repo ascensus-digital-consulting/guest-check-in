@@ -1,0 +1,23 @@
+export const US_DRIVING_LICENCE_PAYLOAD = [
+  '@',
+  '',
+  'ANSI 636000090002DL00410278ZV03190008DL',
+  'DAQD1234567',
+  'DCSSMITH',
+  'DDEN',
+  'DACJANE',
+  'DDFN',
+  'DADNONE',
+  'DDGN',
+  'DCGUSA',
+].join('\n');
+
+export const CANADIAN_DRIVING_LICENCE_PAYLOAD = [
+  '@',
+  '',
+  'ANSI 636000090002DL00410278ZV03190008DL',
+  'DAQD1234567',
+  'DCSSMITH',
+  'DACJANE',
+  'DCGCAN',
+].join('\n');

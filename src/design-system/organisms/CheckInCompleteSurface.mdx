@@ -9,15 +9,16 @@ import * as Stories from './CheckInCompleteSurface.stories';
 - **Domain:** domain-specific
 - **Reuse scope:** application
 - **Responsibilities:** presentation, layout, interaction
-- **Semantic responsibility:** Presents the staff-facing confirmation after a scan when the guest's waiver is still valid.
-- **States:** valid waiver
+- **Semantic responsibility:** Presents check-in confirmation for a guest or a staff member.
+- **States:** guest confirmation, staff confirmation with supporting copy
 
 ## Invariants
 
-- Faces the staff member. The guest is not the audience.
-- Shows "Check-in complete", the guest name, and that the waiver is still valid, including the signed date.
+- Faces a guest or a staff member. The audience is decided by the copy it receives.
+- Shows "Check-in complete", the guest name, and Done.
+- Shows optional supporting copy when it is supplied, for example a previous waiver signed date.
 - Offers a Done control that calls `onDone`.
-- Composes Container for the iPad landscape canvas, Heading for the title, and Text for the guest name and waiver note.
+- Composes Container for the iPad landscape canvas, Heading for the title, and Text for the guest name and optional note.
 - Fills the iPad landscape canvas and centres its content.
 
 ## Example
@@ -26,7 +27,6 @@ import * as Stories from './CheckInCompleteSurface.stories';
 <CheckInCompleteSurface
   viewModel={{
     guestName: 'Alex Chen',
-    waiverSignedOn: '18 June 2026',
     onDone: () => {},
   }}
 />

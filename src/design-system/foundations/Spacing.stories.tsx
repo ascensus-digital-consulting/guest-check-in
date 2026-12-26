@@ -4,11 +4,11 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 const PRODUCT_STEPS = [
   { step: 2, use: 'Button gap' },
   { step: 3, use: 'Field inset, FormField gap' },
-  { step: 6, use: 'Button padding, Checkbox size, waiver paragraph gap' },
+  { step: 6, use: 'Button padding, waiver paragraph gap' },
   { step: 8, use: 'Form and section stacks' },
   { step: 12, use: 'Control height, page gutter y' },
   { step: 16, use: 'Page gutter x, page column gap' },
-  { step: 24, use: 'Textarea min height' },
+  { step: 24, use: 'Reserved large stack' },
   { step: 48, use: 'Welcome logo size' },
 ] as const;
 
@@ -19,7 +19,7 @@ const ROLES = [
   },
   {
     token: '--field-inset',
-    use: 'Input and Textarea padding.',
+    use: 'Input padding.',
   },
   {
     token: '--page-gutter-x',

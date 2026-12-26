@@ -6,8 +6,8 @@ import nextTs from 'eslint-config-next/typescript';
 import boundaries from 'eslint-plugin-boundaries';
 import importX from 'eslint-plugin-import-x';
 
-// Layers from docs/ux/atomic-design-system.md. A layer may import only from
-// the layers listed in its policy, plus external packages.
+// Layers from docs/ux/atomic-design-system.md and docs/architecture/hexagonal.md.
+// A layer may import only from the layers listed in its policy, plus external packages.
 const ELEMENTS = [
   { type: 'foundations', pattern: 'src/design-system/foundations/**' },
   { type: 'base', pattern: 'src/design-system/base/**' },
@@ -15,6 +15,8 @@ const ELEMENTS = [
   { type: 'molecules', pattern: 'src/design-system/molecules/**' },
   { type: 'organisms', pattern: 'src/design-system/organisms/**' },
   { type: 'templates', pattern: 'src/design-system/templates/**' },
+  { type: 'application', pattern: 'src/application/**' },
+  { type: 'adapters', pattern: 'src/adapters/**' },
   { type: 'lib', pattern: 'src/lib/**' },
   { type: 'app', pattern: 'src/app/**' },
 ];
@@ -26,10 +28,12 @@ const LAYER_RULES = [
   ['foundations', []],
   ['base', []],
   ['lib', []],
+  ['application', []],
   ['atoms', ['base', 'foundations', 'lib']],
   ['molecules', ['atoms', 'lib']],
   ['organisms', ['molecules', 'atoms', 'lib']],
   ['templates', ['organisms', 'molecules', 'atoms', 'lib']],
+  ['adapters', ['application', 'lib']],
   ['app', ALL_TYPES.filter((t) => t !== 'app')],
 ];
 

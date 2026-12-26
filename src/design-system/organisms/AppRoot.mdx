@@ -9,31 +9,29 @@ import * as Stories from './AppRoot.stories';
 - **Domain:** domain-specific
 - **Reuse scope:** application
 - **Responsibilities:** presentation, layout, interaction
-- **Semantic responsibility:** Coordinates the check-in surfaces on the iPad canvas. Shows welcome or check-in complete, one at a time.
-- **States:** welcome, check-in complete
+- **Semantic responsibility:** Coordinates the check-in surfaces on the iPad canvas. Shows welcome, waiver, or check-in complete, one at a time.
+- **States:** welcome, waiver, check-in complete
 
 ## Invariants
 
 - Renders one surface at a time.
-- Welcome shows `WelcomeSurface`.
-- Check-in complete shows `CheckInCompleteSurface` with the guest name and waiver signed date.
-- Builds the `CheckInCompleteSurface` view model, including `onDone`. The page supplies only serializable data.
+- Starts on welcome.
+- Owns the current surface and guest name.
+- A readable US licence scan stores the guest name and shows `WaiverSurface`.
+- An unreadable scan stays on welcome with a retry message.
+- Agree shows `CheckInCompleteSurface` with the guest name.
 - Done returns to welcome.
 - After 10 seconds on check-in complete, returns to welcome.
+- Receives scanner arm, disarm, subscribe, and licence-name reading from the page. It does not construct the scanner.
 - Fills the iPad landscape canvas through the surface it renders.
 
 ## Example
 
 ```tsx
-<AppRoot viewModel={{ surface: 'welcome' }} />
-
 <AppRoot
-  viewModel={{
-    surface: 'checkInComplete',
-    checkInCompleteSurface: {
-      guestName: 'Alex Chen',
-      waiverSignedOn: '18 June 2026',
-    },
-  }}
+  armScanner={() => {}}
+  disarmScanner={() => {}}
+  subscribeToScan={() => () => {}}
+  readLicenceName={() => undefined}
 />
 ```

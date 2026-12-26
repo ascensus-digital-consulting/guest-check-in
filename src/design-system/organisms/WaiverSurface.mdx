@@ -9,19 +9,17 @@ import * as Stories from './WaiverSurface.stories';
 - **Domain:** domain-specific
 - **Reuse scope:** application
 - **Responsibilities:** presentation, layout, interaction
-- **Semantic responsibility:** Presents the guest-facing waiver form after a scan when the waiver has never been signed or has expired.
-- **States:** needs signature, filled, invalid
+- **Semantic responsibility:** Presents the guest-facing waiver after a scan when the guest must agree before check-in.
+- **States:** needs agreement
 
 ## Invariants
 
-- Faces the guest. The guest signs the waiver on this surface.
-- Collects email and phone number.
+- Faces the guest. The guest agrees to the waiver on this surface.
 - Shows the waiver in a panel. The waiver text includes the guest name, for example "I, Christopher Marsh, agree to...".
 - Separates waiver paragraphs with extra space after each paragraph except the last.
-- Places the agreement checkbox and Agree control after the waiver, so they are reachable only after the waiver has been available to read.
-- Offers a checkbox to confirm agreement and an Agree control that submits the form.
-- Owns the waiver form with react-hook-form and a schema. Email and phone number bind through ControlledFormField.
-- Composes Container, Heading, ControlledFormField, Input, Panel, Checkbox, Label and Button.
+- Places the Agree control after the waiver, so it is reachable only after the waiver has been available to read.
+- Offers an Agree control. Agree is the agreement. There is no checkbox, email field, or phone field.
+- Composes Container, Heading, Panel and Button.
 - Fills the iPad landscape canvas.
 
 ## Example

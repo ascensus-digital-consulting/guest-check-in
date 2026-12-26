@@ -1,24 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import { WaiverSurface, type WaiverSurfaceViewModel } from './WaiverSurface';
 
 const emptyViewModel: WaiverSurfaceViewModel = {
   guestName: 'Alex Chen',
   onAgree: fn(),
 };
-
-function fillInput(input: HTMLElement, value: string) {
-  const field = input as HTMLInputElement;
-  const valueSetter = Object.getOwnPropertyDescriptor(
-    HTMLInputElement.prototype,
-    'value',
-  )?.set;
-
-  field.focus();
-  valueSetter?.call(field, value);
-  field.dispatchEvent(new Event('input', { bubbles: true }));
-  field.dispatchEvent(new Event('change', { bubbles: true }));
-}
 
 const meta = {
   title: 'Organisms/WaiverSurface',
@@ -32,14 +19,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const NeedsSignature: Story = {
+export const NeedsAgreement: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
       canvas.getByRole('heading', { name: 'Sign the waiver' }),
     ).toBeVisible();
-    await expect(canvas.getByLabelText('Email')).toBeVisible();
-    await expect(canvas.getByLabelText('Phone number')).toBeVisible();
+    await expect(canvas.queryByLabelText('Email')).toBeNull();
+    await expect(canvas.queryByLabelText('Phone number')).toBeNull();
+    await expect(canvas.queryByRole('checkbox')).toBeNull();
     const firstParagraph = canvas.getByText(
       'I, Alex Chen, agree to the following terms as a guest of Richmond Rod and Gun Club.',
     );
@@ -61,11 +49,6 @@ export const NeedsSignature: Story = {
       lastParagraph.getBoundingClientRect().top -
         paragraphBeforeLast!.getBoundingClientRect().bottom,
     ).toBeGreaterThan(16);
-    await expect(
-      canvas.getByRole('checkbox', {
-        name: 'I have read and agree to the waiver',
-      }),
-    ).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Agree' })).toBeVisible();
   },
 };
@@ -87,50 +70,6 @@ export const NamedGuest: Story = {
   },
 };
 
-export const Filled: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    fillInput(canvas.getByLabelText('Email'), 'alex.chen@example.com');
-    fillInput(canvas.getByLabelText('Phone number'), '604-555-0148');
-    await userEvent.click(
-      canvas.getByRole('checkbox', {
-        name: 'I have read and agree to the waiver',
-      }),
-    );
-    await expect(canvas.getByLabelText('Email')).toHaveValue(
-      'alex.chen@example.com',
-    );
-    await expect(canvas.getByLabelText('Phone number')).toHaveValue(
-      '604-555-0148',
-    );
-    await expect(
-      canvas.getByRole('checkbox', {
-        name: 'I have read and agree to the waiver',
-      }),
-    ).toBeChecked();
-  },
-};
-
-export const Invalid: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    fillInput(canvas.getByLabelText('Email'), 'alex.chen');
-    fillInput(canvas.getByLabelText('Phone number'), '555');
-    await userEvent.click(canvas.getByRole('button', { name: 'Agree' }));
-    await expect(
-      canvas.getByText('Enter an email address, such as name@example.com'),
-    ).toBeVisible();
-    await expect(
-      canvas.getByText('Enter a phone number, such as 604-555-0148'),
-    ).toBeVisible();
-    await expect(
-      canvas.getByText('Agree to the waiver to continue'),
-    ).toBeVisible();
-    await expect(canvas.getByLabelText('Email')).toHaveValue('alex.chen');
-    await expect(canvas.getByLabelText('Phone number')).toHaveValue('555');
-  },
-};
-
 export const LongName: Story = {
   args: {
     viewModel: {
@@ -140,7 +79,7 @@ export const LongName: Story = {
   },
 };
 
-export const CompletesForm: Story = {
+export const Agrees: Story = {
   args: {
     viewModel: {
       ...emptyViewModel,
@@ -149,20 +88,7 @@ export const CompletesForm: Story = {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    fillInput(canvas.getByLabelText('Email'), 'alex.chen@example.com');
-    fillInput(canvas.getByLabelText('Phone number'), '604-555-0148');
-    await userEvent.click(
-      canvas.getByRole('checkbox', {
-        name: 'I have read and agree to the waiver',
-      }),
-    );
     await userEvent.click(canvas.getByRole('button', { name: 'Agree' }));
-    await waitFor(async () => {
-      await expect(args.viewModel.onAgree).toHaveBeenCalledWith({
-        email: 'alex.chen@example.com',
-        phoneNumber: '604-555-0148',
-        agreed: true,
-      });
-    });
+    await expect(args.viewModel.onAgree).toHaveBeenCalled();
   },
 };

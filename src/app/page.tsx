@@ -1,5 +1,5 @@
-import { AppRoot } from '../design-system/organisms/AppRoot';
+import { GuestCheckInPage } from './GuestCheckInPage';
 
 export default function Home() {
-  return <AppRoot />;
+  return <GuestCheckInPage />;
 }

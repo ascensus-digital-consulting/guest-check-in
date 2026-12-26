@@ -7,7 +7,7 @@ import { Container } from '@/design-system/atoms/layout/Container';
 
 export type CheckInCompleteSurfaceViewModel = {
   guestName: string;
-  waiverSignedOn: string;
+  note?: string;
   onDone: () => void;
 };
 
@@ -20,7 +20,7 @@ export function CheckInCompleteSurface({
     <Container>
       <Heading>Check-in complete</Heading>
       <Text variant="emphasis">{viewModel.guestName}</Text>
-      <Text>Waiver previously signed on {viewModel.waiverSignedOn}.</Text>
+      {viewModel.note ? <Text>{viewModel.note}</Text> : null}
       <Button type="button" onClick={viewModel.onDone}>
         Done
       </Button>

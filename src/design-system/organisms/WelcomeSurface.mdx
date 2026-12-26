@@ -8,15 +8,17 @@ import * as Stories from './WelcomeSurface.stories';
 - **Classification:** organism
 - **Domain:** domain-specific
 - **Reuse scope:** application
-- **Responsibilities:** presentation, layout
+- **Responsibilities:** presentation, layout, interaction
 - **Semantic responsibility:** Presents the idle check-in surface: the club logo and welcome heading on the iPad canvas.
-- **States:** idle
+- **States:** idle, unreadable scan
 
 ## Invariants
 
 - Shows the Richmond Rod and Gun Club logo with an accessible name.
 - Shows the heading "Welcome to Richmond Rod and Gun Club".
-- Composes Container for the iPad landscape canvas and Heading for the title.
+- Shows a retry message when a scan cannot be read.
+- Arms the scanner when the surface is tapped.
+- Composes Container for the iPad landscape canvas, Heading for the title, and Text for a retry message.
 - Fills the iPad landscape canvas and centres its content.
 
 ## Example

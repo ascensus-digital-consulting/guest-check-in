@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './HidScanner.stories';
+
+<Meta of={Stories} />
+
+# HidScanner
+
+HID adapter for the `Scanner` port. It is kiosk device I/O, not a design-system component.
+
+- **Port:** `Scanner`
+- **Adapter:** Bluetooth keyboard-wedge input through a hidden text field
+- **Responsibilities:** arming, capture, idle completion, payload delivery
+
+## Invariants
+
+- Implements `Scanner`: `arm`, `disarm`, and `subscribe`.
+- Stays visually hidden and focusable. The control remains in the document.
+- Does not take focus until `arm()`. After `arm()`, restores focus after blur.
+- After `disarm()`, does not reclaim focus.
+- Completes a scan after a short pause with no further keystrokes. Enter is part of the payload.
+- Preserves line breaks in the payload.
+- Ignores an empty buffer.
+- After a completed scan, reports the raw payload to subscribers, clears the buffer, and keeps focus while armed.
+- Does not render the captured value as visible text.
+- Suppresses the software keyboard and text assistance while capturing.
+
+## Example
+
+```tsx
+const scanner = createHidScanner();
+scanner.subscribe((payload) => {});
+scanner.arm();
+
+<HidScannerView scanner={scanner} />
+```
