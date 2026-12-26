@@ -121,6 +121,88 @@ function isUnitedStates(fields: Map<string, string>) {
   return country === 'USA' || country === 'US';
 }
 
+export type UsDrivingLicenceParseReason =
+  | 'readable'
+  | 'missing-ansi-header'
+  | 'non-us-country'
+  | 'missing-first-name'
+  | 'missing-last-name';
+
+export type UsDrivingLicenceParseDiagnosis = {
+  payloadLength: number;
+  hasAnsiHeader: boolean;
+  hasAnsiHeaderIgnoreCase: boolean;
+  lineBreakCount: number;
+  foundFieldCodes: string[];
+  countryPresent: boolean;
+  isUnitedStates: boolean;
+  hasFirstName: boolean;
+  hasLastName: boolean;
+  reason: UsDrivingLicenceParseReason;
+  name?: UsDrivingLicenceName;
+};
+
+function lineBreakCount(payload: string) {
+  const withRecordSeparatorsAsNewlines = payload.replaceAll(
+    String.fromCodePoint(0x1e),
+    '\n',
+  );
+  return withRecordSeparatorsAsNewlines.split(/[\n\r]/).length - 1;
+}
+
+/**
+ * Reports why a payload did or did not yield a US licence name.
+ * Facts stay operational: lengths, flags, and field codes. No payload or name values.
+ */
+export function diagnoseUsDrivingLicencePayload(
+  payload: string,
+): UsDrivingLicenceParseDiagnosis {
+  const hasAnsiHeader = payload.includes('ANSI ');
+  const hasAnsiHeaderIgnoreCase = payload.toUpperCase().includes('ANSI ');
+  const fields = hasAnsiHeader
+    ? fieldsFromPayload(normalizePayload(payload))
+    : new Map<string, string>();
+  const firstName = firstNameFromFields(fields);
+  const lastName = lastNameFromFields(fields);
+  const unitedStates = isUnitedStates(fields);
+  const foundFieldCodes = [...fields.keys()].sort((left, right) =>
+    left.localeCompare(right),
+  );
+
+  let reason: UsDrivingLicenceParseReason = 'readable';
+  if (!hasAnsiHeader) {
+    reason = 'missing-ansi-header';
+  } else if (!unitedStates) {
+    reason = 'non-us-country';
+  } else if (!firstName) {
+    reason = 'missing-first-name';
+  } else if (!lastName) {
+    reason = 'missing-last-name';
+  }
+
+  const diagnosis: UsDrivingLicenceParseDiagnosis = {
+    payloadLength: payload.length,
+    hasAnsiHeader,
+    hasAnsiHeaderIgnoreCase,
+    lineBreakCount: lineBreakCount(payload),
+    foundFieldCodes,
+    countryPresent: fields.has('DCG'),
+    isUnitedStates: unitedStates,
+    hasFirstName: Boolean(firstName),
+    hasLastName: Boolean(lastName),
+    reason,
+  };
+
+  if (reason === 'readable' && firstName && lastName) {
+    diagnosis.name = {
+      firstName: displayName(firstName),
+      lastName: displayName(lastName),
+    };
+  }
+
+  return diagnosis;
+}
+
 /**
  * Reads first and last name from a US AAMVA driving-licence PDF417 payload.
  * Returns undefined when the payload is not a readable US licence.
@@ -128,25 +210,7 @@ function isUnitedStates(fields: Map<string, string>) {
 export function parseUsDrivingLicenceName(
   payload: string,
 ): UsDrivingLicenceName | undefined {
-  if (!payload.includes('ANSI ')) {
-    return undefined;
-  }
-
-  const fields = fieldsFromPayload(normalizePayload(payload));
-  if (!isUnitedStates(fields)) {
-    return undefined;
-  }
-
-  const firstName = firstNameFromFields(fields);
-  const lastName = lastNameFromFields(fields);
-  if (!firstName || !lastName) {
-    return undefined;
-  }
-
-  return {
-    firstName: displayName(firstName),
-    lastName: displayName(lastName),
-  };
+  return diagnoseUsDrivingLicencePayload(payload).name;
 }
 
 export function guestDisplayName(name: UsDrivingLicenceName) {

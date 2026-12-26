@@ -21,6 +21,7 @@ export type CheckInJourneyProps = {
   subscribeToScan: (handler: (payload: string) => void) => () => void;
   subscribeToScanStart: (handler: () => void) => () => void;
   readLicenceName: (payload: string) => LicenceName | undefined;
+  recordWaiverAgreement?: (guestName: string) => void | Promise<void>;
 };
 
 export function CheckInJourney({
@@ -29,6 +30,7 @@ export function CheckInJourney({
   subscribeToScan,
   subscribeToScanStart,
   readLicenceName,
+  recordWaiverAgreement,
 }: Readonly<CheckInJourneyProps>) {
   const [surface, setSurface] = useState<
     'welcome' | 'reading' | 'waiver' | 'complete'
@@ -49,6 +51,9 @@ export function CheckInJourney({
   }
 
   function handleAgree() {
+    if (guestName) {
+      void recordWaiverAgreement?.(guestName);
+    }
     showSurface('complete');
   }
 

@@ -7,6 +7,7 @@ import {
   US_DRIVING_LICENCE_PAYLOAD,
 } from './usDrivingLicence.fixture';
 import {
+  diagnoseUsDrivingLicencePayload,
   guestDisplayName,
   parseUsDrivingLicenceName,
 } from './parseUsDrivingLicenceName';
@@ -50,6 +51,9 @@ export const ReadsPayloadWithoutLineBreaks: Story = {
 export const RejectsUnreadablePayload: Story = {
   play: async () => {
     await expect(parseUsDrivingLicenceName('not a licence')).toBeUndefined();
+    await expect(diagnoseUsDrivingLicencePayload('not a licence').reason).toBe(
+      'missing-ansi-header',
+    );
   },
 };
 
@@ -58,5 +62,26 @@ export const RejectsNonUsLicence: Story = {
     await expect(
       parseUsDrivingLicenceName(CANADIAN_DRIVING_LICENCE_PAYLOAD),
     ).toBeUndefined();
+    await expect(
+      diagnoseUsDrivingLicencePayload(CANADIAN_DRIVING_LICENCE_PAYLOAD).reason,
+    ).toBe('non-us-country');
+  },
+};
+
+export const DiagnosesReadablePayloadWithoutValues: Story = {
+  play: async () => {
+    const { name, ...facts } = diagnoseUsDrivingLicencePayload(
+      US_DRIVING_LICENCE_PAYLOAD,
+    );
+    await expect(name).toEqual({ firstName: 'Jane', lastName: 'Smith' });
+    await expect(facts.reason).toBe('readable');
+    await expect(facts.hasAnsiHeader).toBe(true);
+    await expect(facts.hasFirstName).toBe(true);
+    await expect(facts.hasLastName).toBe(true);
+    await expect(facts.foundFieldCodes).toEqual(['DAC', 'DAD', 'DCG', 'DCS']);
+    await expect(JSON.stringify(facts)).not.toContain('JANE');
+    await expect(JSON.stringify(facts)).not.toContain('SMITH');
+    await expect(JSON.stringify(facts)).not.toContain('Jane');
+    await expect(JSON.stringify(facts)).not.toContain('D1234567');
   },
 };
