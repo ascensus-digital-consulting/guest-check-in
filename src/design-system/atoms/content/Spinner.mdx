@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './Spinner.stories';
+
+<Meta of={Stories} />
+
+# Spinner
+
+- **Classification:** atom, content
+- **Domain:** domain-agnostic
+- **Reuse scope:** application
+- **Responsibilities:** presentation
+- **Semantic responsibility:** Indeterminate progress indicator for a wait whose remaining time is unknown.
+- **States:** spinning
+
+## Invariants
+
+- Draws a circular progress mark.
+- Uses semantic colour tokens for the track and the moving segment.
+- Is decorative. Surrounding status copy names the wait.
+- Honours reduced motion through the global baseline.
+
+## Example
+
+```tsx
+<Spinner />
+```

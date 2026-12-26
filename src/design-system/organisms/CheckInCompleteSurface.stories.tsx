@@ -21,12 +21,9 @@ export const GuestConfirmation: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole('heading', { name: 'Check-in complete' }),
+      canvas.getByRole('heading', { name: 'Alex Chen is now checked in' }),
     ).toBeVisible();
-    await expect(canvas.getByText('Alex Chen')).toBeVisible();
-    await expect(
-      canvas.queryByText(/Waiver previously signed on/),
-    ).toBeNull();
+    await expect(canvas.queryByText(/Waiver previously signed on/)).toBeNull();
     await expect(canvas.getByRole('button', { name: 'Done' })).toBeVisible();
   },
 };
@@ -42,6 +39,9 @@ export const StaffConfirmation: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
+      canvas.getByRole('heading', { name: 'Alex Chen is now checked in' }),
+    ).toBeVisible();
+    await expect(
       canvas.getByText('Waiver previously signed on 18 June 2026.'),
     ).toBeVisible();
   },
@@ -53,6 +53,14 @@ export const LongName: Story = {
       guestName: 'Alexandria Catherine Montgomery-Chen',
       onDone: fn(),
     },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('heading', {
+        name: 'Alexandria Catherine Montgomery-Chen is now checked in',
+      }),
+    ).toBeVisible();
   },
 };
 

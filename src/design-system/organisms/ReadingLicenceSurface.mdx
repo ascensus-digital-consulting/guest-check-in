@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './ReadingLicenceSurface.stories';
+
+<Meta of={Stories} />
+
+# ReadingLicenceSurface
+
+- **Classification:** organism
+- **Domain:** domain-specific
+- **Reuse scope:** application
+- **Responsibilities:** presentation, layout
+- **Semantic responsibility:** Tells the guest that a licence scan has started and the kiosk is still working.
+- **States:** reading
+
+## Invariants
+
+- Shows the heading "Reading your licence".
+- Shows an indeterminate Spinner beside that message.
+- Announces the wait as a polite status.
+- Offers no controls. The guest waits for the next surface.
+- Composes Container, Heading, and Spinner.
+- Fills the iPad landscape canvas and centres its content.
+
+## Example
+
+```tsx
+<ReadingLicenceSurface />
+```

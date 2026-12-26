@@ -18,8 +18,7 @@ export function CheckInCompleteSurface({
 }>) {
   return (
     <Container>
-      <Heading>Check-in complete</Heading>
-      <Text variant="emphasis">{viewModel.guestName}</Text>
+      <Heading>{viewModel.guestName} is now checked in</Heading>
       {viewModel.note ? <Text>{viewModel.note}</Text> : null}
       <Button type="button" onClick={viewModel.onDone}>
         Done

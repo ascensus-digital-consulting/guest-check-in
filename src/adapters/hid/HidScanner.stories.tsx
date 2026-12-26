@@ -10,12 +10,17 @@ const MULTI_LINE_PAYLOAD = 'LINE1\nLINE2\nLINE3';
 
 type HarnessProps = {
   onScan: (payload: string) => void;
+  onScanStart: () => void;
 };
 
-function HidScannerHarness({ onScan }: Readonly<HarnessProps>) {
+function HidScannerHarness({ onScan, onScanStart }: Readonly<HarnessProps>) {
   const [scanner] = React.useState<HidScanner>(() => createHidScanner());
 
   React.useEffect(() => scanner.subscribe(onScan), [onScan, scanner]);
+  React.useEffect(
+    () => scanner.subscribeToScanStart(onScanStart),
+    [onScanStart, scanner],
+  );
 
   return (
     <div className="relative min-h-40">
@@ -47,6 +52,7 @@ const meta = {
   component: HidScannerHarness,
   args: {
     onScan: fn(),
+    onScanStart: fn(),
   },
 } satisfies Meta<typeof HidScannerHarness>;
 
@@ -67,6 +73,20 @@ export const HiddenAndFocusedAfterArm: Story = {
     await armScanner(canvasElement);
     const field = getCaptureField(canvasElement);
     await expect(field).not.toBeVisible();
+  },
+};
+
+export const ReportsScanStartOnFirstInput: Story = {
+  play: async ({ canvasElement, args }) => {
+    await armScanner(canvasElement);
+    await userEvent.keyboard('A');
+    await expect(args.onScanStart).toHaveBeenCalledTimes(1);
+    await expect(args.onScan).not.toHaveBeenCalled();
+    await userEvent.keyboard('BC123');
+    await expect(args.onScanStart).toHaveBeenCalledTimes(1);
+    await waitFor(async () => {
+      await expect(args.onScan).toHaveBeenCalledWith(SINGLE_LINE_SCAN);
+    });
   },
 };
 

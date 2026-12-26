@@ -15,10 +15,10 @@ import * as Stories from './CheckInCompleteSurface.stories';
 ## Invariants
 
 - Faces a guest or a staff member. The audience is decided by the copy it receives.
-- Shows "Check-in complete", the guest name, and Done.
+- Shows one line of confirmation copy: the guest name followed by "is now checked in".
 - Shows optional supporting copy when it is supplied, for example a previous waiver signed date.
 - Offers a Done control that calls `onDone`.
-- Composes Container for the iPad landscape canvas, Heading for the title, and Text for the guest name and optional note.
+- Composes Container for the iPad landscape canvas, Heading for the confirmation line, and Text for the optional note.
 - Fills the iPad landscape canvas and centres its content.
 
 ## Example
@@ -32,4 +32,4 @@ import * as Stories from './CheckInCompleteSurface.stories';
 />
 ```
 
-CheckInCompleteSurface places Heading, Text and the Done control inside Container.
+CheckInCompleteSurface places the confirmation Heading and the Done control inside Container.

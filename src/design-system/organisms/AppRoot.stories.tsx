@@ -69,7 +69,9 @@ export const ScanShowsWaiver: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Simulate scan' }));
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Simulate scan' }),
+    );
     await waitFor(async () => {
       await expect(
         canvas.getByRole('heading', { name: 'Sign the waiver' }),
@@ -129,17 +131,16 @@ export const AgreeShowsCompleteThenDoneReturnsToWelcome: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Simulate scan' }));
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Simulate scan' }),
+    );
     await waitFor(async () => {
-      await expect(
-        canvas.getByRole('button', { name: 'Agree' }),
-      ).toBeVisible();
+      await expect(canvas.getByRole('button', { name: 'Agree' })).toBeVisible();
     });
     await userEvent.click(canvas.getByRole('button', { name: 'Agree' }));
     await expect(
-      canvas.getByRole('heading', { name: 'Check-in complete' }),
+      canvas.getByRole('heading', { name: 'Jane Smith is now checked in' }),
     ).toBeVisible();
-    await expect(canvas.getByText('Jane Smith')).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Done' }));
     await expect(
       canvas.getByRole('heading', {

@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './CheckInJourney.stories';
+
+<Meta of={Stories} />
+
+# CheckInJourney
+
+- **Classification:** organism
+- **Domain:** domain-specific
+- **Reuse scope:** application
+- **Responsibilities:** presentation, layout, interaction
+- **Semantic responsibility:** Coordinates the check-in surfaces on the iPad canvas. Shows welcome, reading the licence, waiver, or check-in complete, one at a time.
+- **States:** welcome, reading, waiver, check-in complete
+
+## Invariants
+
+- Renders one surface at a time.
+- Starts on welcome.
+- Owns the current surface and guest name.
+- A scan start on welcome shows `ReadingLicenceSurface`.
+- A readable US licence scan stores the guest name and shows `WaiverSurface`.
+- An unreadable scan returns to welcome with a retry message.
+- Agree shows `CheckInCompleteSurface` with the guest name.
+- Done returns to welcome.
+- After 10 seconds on check-in complete, returns to welcome.
+- Receives scanner arm, disarm, subscribe, scan-start subscribe, and licence-name reading from the page. It does not construct the scanner.
+- Keeps the scanner armed while welcome or reading is showing, so capture can finish.
+- Fills the iPad landscape canvas through the surface it renders.
+
+## Example
+
+```tsx
+<CheckInJourney
+  armScanner={() => {}}
+  disarmScanner={() => {}}
+  subscribeToScan={() => () => {}}
+  subscribeToScanStart={() => () => {}}
+  readLicenceName={() => undefined}
+/>
+```
