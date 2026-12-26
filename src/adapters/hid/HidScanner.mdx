@@ -18,6 +18,7 @@ HID adapter for the `Scanner` port. It is kiosk device I/O, not a design-system 
 - Does not take focus until `arm()`. After `arm()`, restores focus after blur.
 - After `disarm()`, does not reclaim focus.
 - Completes a scan after a short pause with no further keystrokes. Enter is part of the payload.
+- Treats brief pauses between PDF417 lines as part of the same scan.
 - Preserves line breaks in the payload.
 - Ignores an empty buffer.
 - After a completed scan, reports the raw payload to subscribers, clears the buffer, and keeps focus while armed.
@@ -31,5 +32,5 @@ const scanner = createHidScanner();
 scanner.subscribe((payload) => {});
 scanner.arm();
 
-<HidScannerView scanner={scanner} />
+<HidScannerView scanner={scanner} />;
 ```

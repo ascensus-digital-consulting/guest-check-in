@@ -111,6 +111,21 @@ export const IgnoresEmptyBuffer: Story = {
   },
 };
 
+export const WaitsThroughLinePauses: Story = {
+  play: async ({ canvasElement, args }) => {
+    await armScanner(canvasElement);
+    await userEvent.keyboard('LINE1{Enter}');
+    await new Promise((resolve) => {
+      window.setTimeout(resolve, 150);
+    });
+    await expect(args.onScan).not.toHaveBeenCalled();
+    await userEvent.keyboard('LINE2');
+    await waitFor(async () => {
+      await expect(args.onScan).toHaveBeenCalledWith('LINE1\nLINE2');
+    });
+  },
+};
+
 export const ResetsAfterScan: Story = {
   play: async ({ canvasElement, args }) => {
     const field = getCaptureField(canvasElement);
@@ -141,7 +156,9 @@ export const DisarmReleasesFocus: Story = {
     const canvas = within(canvasElement);
     const field = getCaptureField(canvasElement);
     await armScanner(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Disarm scanner' }));
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Disarm scanner' }),
+    );
     field.blur();
     field.dispatchEvent(new FocusEvent('blur'));
     await new Promise((resolve) => {

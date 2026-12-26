@@ -1,6 +1,6 @@
 import type { ScanHandler, Scanner } from '@/application/ports/scanner';
 
-export const SCAN_IDLE_MS = 100;
+export const SCAN_IDLE_MS = 500;
 
 export type HidScanner = Scanner & {
   attach: (node: HTMLTextAreaElement | null) => void;

@@ -5,6 +5,78 @@ export type UsDrivingLicenceName = {
 
 const FIELD_CODES = ['DAC', 'DAD', 'DCT', 'DCS', 'DAB', 'DAA', 'DCG'] as const;
 
+const AAMVA_ELEMENT_IDS = [
+  'DAA',
+  'DAB',
+  'DAC',
+  'DAD',
+  'DAG',
+  'DAH',
+  'DAI',
+  'DAJ',
+  'DAK',
+  'DAQ',
+  'DAR',
+  'DAS',
+  'DAT',
+  'DAU',
+  'DAV',
+  'DAW',
+  'DAX',
+  'DAY',
+  'DAZ',
+  'DBA',
+  'DBB',
+  'DBC',
+  'DBD',
+  'DBG',
+  'DBN',
+  'DBS',
+  'DCA',
+  'DCB',
+  'DCD',
+  'DCE',
+  'DCF',
+  'DCG',
+  'DCH',
+  'DCI',
+  'DCJ',
+  'DCK',
+  'DCL',
+  'DCM',
+  'DCN',
+  'DCO',
+  'DCP',
+  'DCQ',
+  'DCR',
+  'DCS',
+  'DCT',
+  'DCU',
+  'DDA',
+  'DDB',
+  'DDC',
+  'DDD',
+  'DDE',
+  'DDF',
+  'DDG',
+  'DDH',
+  'DDI',
+  'DDJ',
+  'DDK',
+  'DDL',
+  'DDM',
+  'DDN',
+  'DDO',
+  'DDP',
+  'SCV',
+  'SIG',
+] as const;
+
+function normalizePayload(payload: string) {
+  const codes = `${AAMVA_ELEMENT_IDS.join('|')}|Z[A-Z]{2}`;
+  return payload.replace(new RegExp(`(${codes})`, 'g'), '\n$1');
+}
+
 function fieldsFromPayload(payload: string) {
   const fields = new Map<string, string>();
   const pattern = new RegExp(
@@ -60,7 +132,7 @@ export function parseUsDrivingLicenceName(
     return undefined;
   }
 
-  const fields = fieldsFromPayload(payload);
+  const fields = fieldsFromPayload(normalizePayload(payload));
   if (!isUnitedStates(fields)) {
     return undefined;
   }

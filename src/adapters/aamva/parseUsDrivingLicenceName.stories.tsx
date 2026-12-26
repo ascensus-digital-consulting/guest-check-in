@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect } from 'storybook/test';
 import {
   CANADIAN_DRIVING_LICENCE_PAYLOAD,
+  CONCATENATED_US_DRIVING_LICENCE_PAYLOAD,
+  REALISTIC_US_DRIVING_LICENCE_PAYLOAD,
   US_DRIVING_LICENCE_PAYLOAD,
 } from './usDrivingLicence.fixture';
 import {
@@ -26,6 +28,22 @@ export const ReadsFirstAndLastName: Story = {
     const name = parseUsDrivingLicenceName(US_DRIVING_LICENCE_PAYLOAD);
     await expect(name).toEqual({ firstName: 'Jane', lastName: 'Smith' });
     await expect(guestDisplayName(name!)).toBe('Jane Smith');
+  },
+};
+
+export const ReadsRealisticAamvaSample: Story = {
+  play: async () => {
+    await expect(
+      parseUsDrivingLicenceName(REALISTIC_US_DRIVING_LICENCE_PAYLOAD),
+    ).toEqual({ firstName: 'Michael', lastName: 'Sample' });
+  },
+};
+
+export const ReadsPayloadWithoutLineBreaks: Story = {
+  play: async () => {
+    await expect(
+      parseUsDrivingLicenceName(CONCATENATED_US_DRIVING_LICENCE_PAYLOAD),
+    ).toEqual({ firstName: 'Michael', lastName: 'Sample' });
   },
 };
 
