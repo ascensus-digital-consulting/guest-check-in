@@ -219,6 +219,51 @@ export const CompletesFromKeystrokesWhenFieldDropsCharacters: Story = {
   },
 };
 
+export const CompletesFromBeforeInputWhenFieldDropsCharacters: Story = {
+  play: async ({ canvasElement, args }) => {
+    const field = getCaptureField(canvasElement);
+    await armScanner(canvasElement);
+    for (const key of SINGLE_LINE_SCAN) {
+      field.dispatchEvent(
+        new InputEvent('beforeinput', {
+          bubbles: true,
+          cancelable: true,
+          data: key,
+          inputType: 'insertText',
+        }),
+      );
+    }
+    await expect(field).toHaveValue('');
+    await waitFor(async () => {
+      await expect(args.onScan).toHaveBeenCalledWith(SINGLE_LINE_SCAN);
+    }, SCAN_WAIT);
+  },
+};
+
+export const PrefersBeforeInputWhenKeystrokesHaveTheSameLength: Story = {
+  play: async ({ canvasElement, args }) => {
+    const field = getCaptureField(canvasElement);
+    await armScanner(canvasElement);
+    for (const key of SINGLE_LINE_SCAN) {
+      field.dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, key: 'Z' }),
+      );
+      field.dispatchEvent(
+        new InputEvent('beforeinput', {
+          bubbles: true,
+          cancelable: true,
+          data: key,
+          inputType: 'insertText',
+        }),
+      );
+    }
+    await expect(field).toHaveValue('');
+    await waitFor(async () => {
+      await expect(args.onScan).toHaveBeenCalledWith(SINGLE_LINE_SCAN);
+    }, SCAN_WAIT);
+  },
+};
+
 export const CapturedValueIsNotVisible: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);

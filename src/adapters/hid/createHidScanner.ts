@@ -28,6 +28,31 @@ function characterFromKeyDown(event: KeyboardEvent) {
   return undefined;
 }
 
+function textFromBeforeInput(event: InputEvent) {
+  if (
+    event.inputType === 'insertLineBreak' ||
+    event.inputType === 'insertParagraph'
+  ) {
+    return '\n';
+  }
+  if (event.data) {
+    return event.data;
+  }
+  return undefined;
+}
+
+function longerBuffer(left: string, right: string) {
+  return left.length >= right.length ? left : right;
+}
+
+function letterCount(value: string) {
+  return value.replace(/[^A-Za-z]/g, '').length;
+}
+
+function digitCount(value: string) {
+  return value.replace(/\D/g, '').length;
+}
+
 export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
   let node: HTMLTextAreaElement | null = null;
   let armed = false;
@@ -37,8 +62,11 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
   let lastPayloadLength = 0;
   let maxGapMs = 0;
   let inputCount = 0;
+  let beforeInputCount = 0;
   let keyCount = 0;
+  let unidentifiedKeyCount = 0;
   let keyBuffer = '';
+  let insertBuffer = '';
   let idleTimer: ReturnType<typeof setTimeout> | null = null;
   const handlers = new Set<ScanHandler>();
   const startHandlers = new Set<ScanStartHandler>();
@@ -62,17 +90,30 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     lastPayloadLength = 0;
     maxGapMs = 0;
     inputCount = 0;
+    beforeInputCount = 0;
     keyCount = 0;
+    unidentifiedKeyCount = 0;
     keyBuffer = '';
+    insertBuffer = '';
   }
 
   function fieldValue() {
     return node?.value ?? '';
   }
 
+  function insertionPayload() {
+    return longerBuffer(fieldValue(), insertBuffer);
+  }
+
   function capturedPayload() {
-    const value = fieldValue();
-    return keyBuffer.length >= value.length ? keyBuffer : value;
+    const inserted = insertionPayload();
+    if (inserted.length === 0) {
+      return keyBuffer;
+    }
+    if (keyBuffer.length > inserted.length) {
+      return keyBuffer;
+    }
+    return inserted;
   }
 
   function notifyScanStart() {
@@ -85,8 +126,10 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     idleTimer = null;
     scanInProgress = false;
     const value = capturedPayload();
-    const currentFieldLength = fieldValue().length;
+    const currentFieldValue = fieldValue();
+    const currentFieldLength = currentFieldValue.length;
     const currentKeyBufferLength = keyBuffer.length;
+    const currentInsertBufferLength = insertBuffer.length;
     if (value.length === 0) {
       log('scan-complete-empty');
       resetCaptureFacts();
@@ -96,16 +139,24 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
       node.value = '';
     }
     log('scan-complete', {
+      durationMs: scanStartedAt === 0 ? undefined : Date.now() - scanStartedAt,
+      keyCount,
+      inputCount,
+      beforeInputCount,
+      maxGapMs,
+      unidentifiedKeyCount,
       payloadLength: value.length,
       fieldLength: currentFieldLength,
+      insertBufferLength: currentInsertBufferLength,
       keyBufferLength: currentKeyBufferLength,
       hasAnsiHeader: value.includes('ANSI '),
+      fieldHasAnsiHeader: currentFieldValue.includes('ANSI '),
+      insertBufferHasAnsiHeader: insertBuffer.includes('ANSI '),
+      keyBufferHasAnsiHeader: keyBuffer.includes('ANSI '),
       lineBreakCount: value.split(/[\n\r]/).length - 1,
-      durationMs: scanStartedAt === 0 ? undefined : Date.now() - scanStartedAt,
+      letterCount: letterCount(value),
+      digitCount: digitCount(value),
       idleMs,
-      maxGapMs,
-      inputCount,
-      keyCount,
       focused: node !== null && document.activeElement === node,
     });
     resetCaptureFacts();
@@ -147,6 +198,15 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     idleTimer = setTimeout(completeScan, idleMs);
   }
 
+  function handleBeforeInput(event: Event) {
+    beforeInputCount += 1;
+    const character = textFromBeforeInput(event as InputEvent);
+    if (character) {
+      insertBuffer += character;
+    }
+    sampleCapture();
+  }
+
   function handleInput() {
     inputCount += 1;
     sampleCapture();
@@ -154,6 +214,9 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
 
   function handleKeyDown(event: KeyboardEvent) {
     keyCount += 1;
+    if (event.key === 'Unidentified' || event.key === '') {
+      unidentifiedKeyCount += 1;
+    }
     const character = characterFromKeyDown(event);
     if (character) {
       keyBuffer += character;
@@ -186,6 +249,7 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     if (!node) {
       return;
     }
+    node.removeEventListener('beforeinput', handleBeforeInput);
     node.removeEventListener('input', handleInput);
     node.removeEventListener('keydown', handleKeyDown);
     node.removeEventListener('keyup', handleKeyUp);
@@ -231,6 +295,7 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
         log('detached');
         return;
       }
+      node.addEventListener('beforeinput', handleBeforeInput);
       node.addEventListener('input', handleInput);
       node.addEventListener('keydown', handleKeyDown);
       node.addEventListener('keyup', handleKeyUp);
