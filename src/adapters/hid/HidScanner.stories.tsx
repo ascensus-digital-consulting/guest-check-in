@@ -205,6 +205,20 @@ export const DisarmReleasesFocus: Story = {
   },
 };
 
+export const CompletesFromKeystrokesWhenFieldDropsCharacters: Story = {
+  play: async ({ canvasElement, args }) => {
+    const field = getCaptureField(canvasElement);
+    await armScanner(canvasElement);
+    for (const key of SINGLE_LINE_SCAN) {
+      field.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key }));
+    }
+    await expect(field).toHaveValue('');
+    await waitFor(async () => {
+      await expect(args.onScan).toHaveBeenCalledWith(SINGLE_LINE_SCAN);
+    }, SCAN_WAIT);
+  },
+};
+
 export const CapturedValueIsNotVisible: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);

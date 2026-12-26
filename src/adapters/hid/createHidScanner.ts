@@ -14,6 +14,20 @@ function log(event: string, facts?: Record<string, unknown>) {
   console.info('[kiosk:hid]', event, facts ?? {});
 }
 
+function characterFromKeyDown(event: KeyboardEvent) {
+  if (
+    event.key === 'Enter' ||
+    event.code === 'Enter' ||
+    event.code === 'NumpadEnter'
+  ) {
+    return '\n';
+  }
+  if (event.key.length === 1) {
+    return event.key;
+  }
+  return undefined;
+}
+
 export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
   let node: HTMLTextAreaElement | null = null;
   let armed = false;
@@ -24,6 +38,7 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
   let maxGapMs = 0;
   let inputCount = 0;
   let keyCount = 0;
+  let keyBuffer = '';
   let idleTimer: ReturnType<typeof setTimeout> | null = null;
   const handlers = new Set<ScanHandler>();
   const startHandlers = new Set<ScanStartHandler>();
@@ -48,6 +63,16 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     maxGapMs = 0;
     inputCount = 0;
     keyCount = 0;
+    keyBuffer = '';
+  }
+
+  function fieldValue() {
+    return node?.value ?? '';
+  }
+
+  function capturedPayload() {
+    const value = fieldValue();
+    return keyBuffer.length >= value.length ? keyBuffer : value;
   }
 
   function notifyScanStart() {
@@ -59,7 +84,9 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
   function completeScan() {
     idleTimer = null;
     scanInProgress = false;
-    const value = node?.value ?? '';
+    const value = capturedPayload();
+    const currentFieldLength = fieldValue().length;
+    const currentKeyBufferLength = keyBuffer.length;
     if (value.length === 0) {
       log('scan-complete-empty');
       resetCaptureFacts();
@@ -70,6 +97,8 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     }
     log('scan-complete', {
       payloadLength: value.length,
+      fieldLength: currentFieldLength,
+      keyBufferLength: currentKeyBufferLength,
       hasAnsiHeader: value.includes('ANSI '),
       lineBreakCount: value.split(/[\n\r]/).length - 1,
       durationMs: scanStartedAt === 0 ? undefined : Date.now() - scanStartedAt,
@@ -97,7 +126,7 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
   }
 
   function sampleCapture() {
-    const value = node?.value ?? '';
+    const value = capturedPayload();
     if (value.length === 0) {
       return;
     }
@@ -123,11 +152,13 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     sampleCapture();
   }
 
-  function handleKeyDown() {
+  function handleKeyDown(event: KeyboardEvent) {
     keyCount += 1;
-    window.setTimeout(() => {
-      sampleCapture();
-    }, 0);
+    const character = characterFromKeyDown(event);
+    if (character) {
+      keyBuffer += character;
+    }
+    sampleCapture();
   }
 
   function handleKeyUp() {
@@ -142,7 +173,7 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     }
     log('blur-while-armed', {
       scanInProgress,
-      payloadLength: node?.value.length ?? 0,
+      payloadLength: capturedPayload().length,
     });
     window.setTimeout(() => {
       if (armed) {
