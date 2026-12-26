@@ -4,7 +4,7 @@ import type {
   Scanner,
 } from '@/application/ports/scanner';
 
-export const SCAN_IDLE_MS = 500;
+export const SCAN_IDLE_MS = 1500;
 
 export type HidScanner = Scanner & {
   attach: (node: HTMLTextAreaElement | null) => void;
@@ -19,6 +19,11 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
   let armed = false;
   let scanInProgress = false;
   let scanStartedAt = 0;
+  let lastCaptureAt = 0;
+  let lastPayloadLength = 0;
+  let maxGapMs = 0;
+  let inputCount = 0;
+  let keyCount = 0;
   let idleTimer: ReturnType<typeof setTimeout> | null = null;
   const handlers = new Set<ScanHandler>();
   const startHandlers = new Set<ScanStartHandler>();
@@ -36,6 +41,15 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     }
   }
 
+  function resetCaptureFacts() {
+    scanStartedAt = 0;
+    lastCaptureAt = 0;
+    lastPayloadLength = 0;
+    maxGapMs = 0;
+    inputCount = 0;
+    keyCount = 0;
+  }
+
   function notifyScanStart() {
     for (const handler of startHandlers) {
       handler();
@@ -48,6 +62,7 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     const value = node?.value ?? '';
     if (value.length === 0) {
       log('scan-complete-empty');
+      resetCaptureFacts();
       return;
     }
     if (node) {
@@ -59,9 +74,12 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
       lineBreakCount: value.split(/[\n\r]/).length - 1,
       durationMs: scanStartedAt === 0 ? undefined : Date.now() - scanStartedAt,
       idleMs,
+      maxGapMs,
+      inputCount,
+      keyCount,
       focused: node !== null && document.activeElement === node,
     });
-    scanStartedAt = 0;
+    resetCaptureFacts();
     for (const handler of handlers) {
       handler(value);
     }
@@ -70,10 +88,22 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     }
   }
 
-  function handleInput() {
+  function noteCaptureGap() {
+    const now = Date.now();
+    if (lastCaptureAt !== 0) {
+      maxGapMs = Math.max(maxGapMs, now - lastCaptureAt);
+    }
+    lastCaptureAt = now;
+  }
+
+  function sampleCapture() {
     const value = node?.value ?? '';
     if (value.length === 0) {
       return;
+    }
+    if (value.length !== lastPayloadLength) {
+      noteCaptureGap();
+      lastPayloadLength = value.length;
     }
     if (!scanInProgress) {
       scanInProgress = true;
@@ -86,6 +116,24 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     }
     clearIdleTimer();
     idleTimer = setTimeout(completeScan, idleMs);
+  }
+
+  function handleInput() {
+    inputCount += 1;
+    sampleCapture();
+  }
+
+  function handleKeyDown() {
+    keyCount += 1;
+    window.setTimeout(() => {
+      sampleCapture();
+    }, 0);
+  }
+
+  function handleKeyUp() {
+    window.setTimeout(() => {
+      sampleCapture();
+    }, 0);
   }
 
   function handleBlur() {
@@ -108,10 +156,12 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
       return;
     }
     node.removeEventListener('input', handleInput);
+    node.removeEventListener('keydown', handleKeyDown);
+    node.removeEventListener('keyup', handleKeyUp);
     node.removeEventListener('blur', handleBlur);
     clearIdleTimer();
     scanInProgress = false;
-    scanStartedAt = 0;
+    resetCaptureFacts();
     node = null;
   }
 
@@ -127,7 +177,7 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     disarm() {
       armed = false;
       scanInProgress = false;
-      scanStartedAt = 0;
+      resetCaptureFacts();
       clearIdleTimer();
       log('disarmed');
     },
@@ -151,6 +201,8 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
         return;
       }
       node.addEventListener('input', handleInput);
+      node.addEventListener('keydown', handleKeyDown);
+      node.addEventListener('keyup', handleKeyUp);
       node.addEventListener('blur', handleBlur);
       if (armed) {
         focusCapture();

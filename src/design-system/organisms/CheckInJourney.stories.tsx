@@ -71,6 +71,39 @@ export const Idle: Story = {
   },
 };
 
+export const ReadingDoesNotRearmScanner: Story = {
+  render: function ReadingDoesNotRearmScannerRender(args) {
+    const bus = createScanBus();
+    return (
+      <div>
+        <button type="button" onClick={() => bus.start()}>
+          Simulate scan start
+        </button>
+        <CheckInJourney {...bus.props} armScanner={args.armScanner} />
+      </div>
+    );
+  },
+  args: {
+    armScanner: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Arm the scanner' }),
+    );
+    await expect(args.armScanner).toHaveBeenCalledTimes(1);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Simulate scan start' }),
+    );
+    await waitFor(async () => {
+      await expect(
+        canvas.getByRole('heading', { name: 'Reading your licence' }),
+      ).toBeVisible();
+    });
+    await expect(args.armScanner).toHaveBeenCalledTimes(1);
+  },
+};
+
 export const ScanStartShowsReading: Story = {
   render: function ScanStartShowsReadingRender(args) {
     const bus = createScanBus();

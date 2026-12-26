@@ -15,11 +15,12 @@ HID adapter for the `Scanner` port. It is kiosk device I/O, not a design-system 
 
 - Implements `Scanner`: `arm`, `disarm`, `subscribe`, and `subscribeToScanStart`.
 - Reports scan start on the first captured character of a new scan, before the payload is complete.
-- Stays visually hidden and focusable. The control remains in the document.
+- Stays visually hidden and focusable. The control remains in the document and in the viewport.
 - Does not take focus until `arm()`. After `arm()`, restores focus after blur.
 - After `disarm()`, does not reclaim focus.
 - Completes a scan after a short pause with no further keystrokes. Enter is part of the payload.
-- Treats brief pauses between PDF417 lines as part of the same scan.
+- Treats brief pauses between PDF417 lines, including Bluetooth keyboard-wedge gaps, as part of the same scan.
+- Samples the capture field on key activity as well as `input`, so a scan stays open while keystrokes are still arriving.
 - Preserves line breaks in the payload.
 - Ignores an empty buffer.
 - After a completed scan, reports the raw payload to subscribers, clears the buffer, and keeps focus while armed.

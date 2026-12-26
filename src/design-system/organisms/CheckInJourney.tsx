@@ -97,10 +97,14 @@ export function CheckInJourney({
   }, [readLicenceName, subscribeToScan]);
 
   useEffect(() => {
-    if (surface === 'welcome' || surface === 'reading') {
+    if (surface === 'welcome') {
       if (armedOnce.current) {
         armScanner();
       }
+      return;
+    }
+
+    if (surface === 'reading') {
       return;
     }
 
