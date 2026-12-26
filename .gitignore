@@ -31,9 +31,6 @@ yarn-error.log*
 # vercel
 .vercel
 
-# local experiment records
-/.data/
-
 # typescript
 *.tsbuildinfo
 next-env.d.ts

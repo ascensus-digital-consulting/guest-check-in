@@ -23,7 +23,7 @@ export function HidScannerView({ scanner }: Readonly<HidScannerViewProps>) {
       autoCapitalize="off"
       autoComplete="off"
       autoCorrect="off"
-      className="absolute top-0 left-0 h-px min-h-px w-px resize-none overflow-hidden border-0 bg-transparent p-0 text-[16px] text-transparent caret-transparent shadow-none ring-0 outline-none"
+      className="absolute top-0 left-0 h-px min-h-px w-px resize-none overflow-hidden border-0 p-0 opacity-0 shadow-none ring-0"
       inputMode="none"
       ref={textareaRef}
       spellCheck={false}

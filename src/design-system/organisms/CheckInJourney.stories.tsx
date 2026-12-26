@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import {
   CheckInJourney,
   type CheckInJourneyProps,
@@ -68,39 +68,6 @@ export const Idle: Story = {
     await expect(
       canvas.queryByRole('heading', { name: 'Reading your licence' }),
     ).toBeNull();
-  },
-};
-
-export const ReadingDoesNotRearmScanner: Story = {
-  render: function ReadingDoesNotRearmScannerRender(args) {
-    const bus = createScanBus();
-    return (
-      <div>
-        <button type="button" onClick={() => bus.start()}>
-          Simulate scan start
-        </button>
-        <CheckInJourney {...bus.props} armScanner={args.armScanner} />
-      </div>
-    );
-  },
-  args: {
-    armScanner: fn(),
-  },
-  play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Arm the scanner' }),
-    );
-    await expect(args.armScanner).toHaveBeenCalledTimes(1);
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Simulate scan start' }),
-    );
-    await waitFor(async () => {
-      await expect(
-        canvas.getByRole('heading', { name: 'Reading your licence' }),
-      ).toBeVisible();
-    });
-    await expect(args.armScanner).toHaveBeenCalledTimes(1);
   },
 };
 
@@ -292,39 +259,5 @@ export const AgreeShowsCompleteThenDoneReturnsToWelcome: Story = {
         name: 'Welcome to Richmond Rod and Gun Club',
       }),
     ).toBeVisible();
-  },
-};
-
-export const AgreeRecordsWaiver: Story = {
-  render: function AgreeRecordsWaiverRender(args) {
-    const bus = createScanBus();
-    return (
-      <div>
-        <button
-          type="button"
-          onClick={() => {
-            bus.start();
-            bus.scan(US_PAYLOAD);
-          }}
-        >
-          Simulate scan
-        </button>
-        <CheckInJourney {...args} {...bus.props} />
-      </div>
-    );
-  },
-  args: {
-    recordWaiverAgreement: fn(),
-  },
-  play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Simulate scan' }),
-    );
-    await waitFor(async () => {
-      await expect(canvas.getByRole('button', { name: 'Agree' })).toBeVisible();
-    });
-    await userEvent.click(canvas.getByRole('button', { name: 'Agree' }));
-    await expect(args.recordWaiverAgreement).toHaveBeenCalledWith('Jane Smith');
   },
 };

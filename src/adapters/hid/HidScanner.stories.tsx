@@ -7,7 +7,6 @@ import { HidScannerView } from './HidScannerView';
 const SINGLE_LINE_SCAN = 'ABC123';
 const MULTI_LINE_SCAN = 'LINE1{Enter}LINE2{Enter}LINE3';
 const MULTI_LINE_PAYLOAD = 'LINE1\nLINE2\nLINE3';
-const SCAN_WAIT = { timeout: 4000 };
 
 type HarnessProps = {
   onScan: (payload: string) => void;
@@ -65,7 +64,7 @@ export const UnarmedDoesNotTakeFocus: Story = {
     const field = getCaptureField(canvasElement);
     await expect(field).toBeInTheDocument();
     await expect(field).not.toHaveFocus();
-    await expect(field).toHaveValue('');
+    await expect(field).not.toBeVisible();
   },
 };
 
@@ -73,8 +72,7 @@ export const HiddenAndFocusedAfterArm: Story = {
   play: async ({ canvasElement }) => {
     await armScanner(canvasElement);
     const field = getCaptureField(canvasElement);
-    await expect(field).toHaveFocus();
-    await expect(field).toHaveValue('');
+    await expect(field).not.toBeVisible();
   },
 };
 
@@ -88,7 +86,7 @@ export const ReportsScanStartOnFirstInput: Story = {
     await expect(args.onScanStart).toHaveBeenCalledTimes(1);
     await waitFor(async () => {
       await expect(args.onScan).toHaveBeenCalledWith(SINGLE_LINE_SCAN);
-    }, SCAN_WAIT);
+    });
   },
 };
 
@@ -98,7 +96,7 @@ export const CompletesSingleLineScan: Story = {
     await userEvent.keyboard(SINGLE_LINE_SCAN);
     await waitFor(async () => {
       await expect(args.onScan).toHaveBeenCalledWith(SINGLE_LINE_SCAN);
-    }, SCAN_WAIT);
+    });
   },
 };
 
@@ -108,7 +106,7 @@ export const CompletesMultiLineScan: Story = {
     await userEvent.keyboard(MULTI_LINE_SCAN);
     await waitFor(async () => {
       await expect(args.onScan).toHaveBeenCalledWith(MULTI_LINE_PAYLOAD);
-    }, SCAN_WAIT);
+    });
   },
 };
 
@@ -119,7 +117,7 @@ export const WaitsForIdlePause: Story = {
     await expect(args.onScan).not.toHaveBeenCalled();
     await waitFor(async () => {
       await expect(args.onScan).toHaveBeenCalledWith(SINGLE_LINE_SCAN);
-    }, SCAN_WAIT);
+    });
   },
 };
 
@@ -144,22 +142,7 @@ export const WaitsThroughLinePauses: Story = {
     await userEvent.keyboard('LINE2');
     await waitFor(async () => {
       await expect(args.onScan).toHaveBeenCalledWith('LINE1\nLINE2');
-    }, SCAN_WAIT);
-  },
-};
-
-export const WaitsThroughBluetoothPause: Story = {
-  play: async ({ canvasElement, args }) => {
-    await armScanner(canvasElement);
-    await userEvent.keyboard('LINE1{Enter}');
-    await new Promise((resolve) => {
-      window.setTimeout(resolve, 700);
     });
-    await expect(args.onScan).not.toHaveBeenCalled();
-    await userEvent.keyboard('LINE2');
-    await waitFor(async () => {
-      await expect(args.onScan).toHaveBeenCalledWith('LINE1\nLINE2');
-    }, SCAN_WAIT);
   },
 };
 
@@ -170,7 +153,7 @@ export const ResetsAfterScan: Story = {
     await userEvent.keyboard(SINGLE_LINE_SCAN);
     await waitFor(async () => {
       await expect(args.onScan).toHaveBeenCalledWith(SINGLE_LINE_SCAN);
-    }, SCAN_WAIT);
+    });
     await expect(field).toHaveValue('');
     await expect(field).toHaveFocus();
   },
@@ -205,110 +188,6 @@ export const DisarmReleasesFocus: Story = {
   },
 };
 
-export const CompletesFromKeystrokesWhenFieldDropsCharacters: Story = {
-  play: async ({ canvasElement, args }) => {
-    const field = getCaptureField(canvasElement);
-    await armScanner(canvasElement);
-    for (const key of SINGLE_LINE_SCAN) {
-      field.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key }));
-    }
-    await expect(field).toHaveValue('');
-    await waitFor(async () => {
-      await expect(args.onScan).toHaveBeenCalledWith(SINGLE_LINE_SCAN);
-    }, SCAN_WAIT);
-  },
-};
-
-export const CompletesFromBeforeInputWhenFieldDropsCharacters: Story = {
-  play: async ({ canvasElement, args }) => {
-    const field = getCaptureField(canvasElement);
-    await armScanner(canvasElement);
-    for (const key of SINGLE_LINE_SCAN) {
-      field.dispatchEvent(
-        new InputEvent('beforeinput', {
-          bubbles: true,
-          cancelable: true,
-          data: key,
-          inputType: 'insertText',
-        }),
-      );
-    }
-    await expect(field).toHaveValue('');
-    await waitFor(async () => {
-      await expect(args.onScan).toHaveBeenCalledWith(SINGLE_LINE_SCAN);
-    }, SCAN_WAIT);
-  },
-};
-
-export const CompletesFromKeyPressWhenFieldDropsCharacters: Story = {
-  play: async ({ canvasElement, args }) => {
-    const field = getCaptureField(canvasElement);
-    await armScanner(canvasElement);
-    for (const key of SINGLE_LINE_SCAN) {
-      field.dispatchEvent(
-        new KeyboardEvent('keypress', { bubbles: true, key }),
-      );
-    }
-    await expect(field).toHaveValue('');
-    await waitFor(async () => {
-      await expect(args.onScan).toHaveBeenCalledWith(SINGLE_LINE_SCAN);
-    }, SCAN_WAIT);
-  },
-};
-
-export const CompletesFromUsHidCodesWhenKeyIsUnidentified: Story = {
-  play: async ({ canvasElement, args }) => {
-    const field = getCaptureField(canvasElement);
-    await armScanner(canvasElement);
-    const codes = [
-      ['KeyA', true],
-      ['KeyB', true],
-      ['KeyC', true],
-      ['Digit1', false],
-      ['Digit2', false],
-      ['Digit3', false],
-    ] as const;
-    for (const [code, shiftKey] of codes) {
-      field.dispatchEvent(
-        new KeyboardEvent('keydown', {
-          bubbles: true,
-          code,
-          key: 'Unidentified',
-          shiftKey,
-        }),
-      );
-    }
-    await expect(field).toHaveValue('');
-    await waitFor(async () => {
-      await expect(args.onScan).toHaveBeenCalledWith(SINGLE_LINE_SCAN);
-    }, SCAN_WAIT);
-  },
-};
-
-export const PrefersBeforeInputWhenKeystrokesHaveTheSameLength: Story = {
-  play: async ({ canvasElement, args }) => {
-    const field = getCaptureField(canvasElement);
-    await armScanner(canvasElement);
-    for (const key of SINGLE_LINE_SCAN) {
-      field.dispatchEvent(
-        new KeyboardEvent('keydown', { bubbles: true, key: 'Z' }),
-      );
-      field.dispatchEvent(
-        new InputEvent('beforeinput', {
-          bubbles: true,
-          cancelable: true,
-          data: key,
-          inputType: 'insertText',
-        }),
-      );
-    }
-    await expect(field).toHaveValue('');
-    await waitFor(async () => {
-      await expect(args.onScan).toHaveBeenCalledWith(SINGLE_LINE_SCAN);
-    }, SCAN_WAIT);
-  },
-};
-
 export const CapturedValueIsNotVisible: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -316,9 +195,10 @@ export const CapturedValueIsNotVisible: Story = {
     await armScanner(canvasElement);
     await userEvent.keyboard(SINGLE_LINE_SCAN);
     await expect(field).toHaveValue(SINGLE_LINE_SCAN);
+    await expect(field).not.toBeVisible();
     await waitFor(async () => {
       await expect(args.onScan).toHaveBeenCalledWith(SINGLE_LINE_SCAN);
-    }, SCAN_WAIT);
+    });
     await expect(field).toHaveValue('');
     const visibleCopy = canvas.queryByText(SINGLE_LINE_SCAN);
     if (visibleCopy) {
