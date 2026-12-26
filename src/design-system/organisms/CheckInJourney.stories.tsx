@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   CheckInJourney,
   type CheckInJourneyProps,
@@ -259,5 +259,39 @@ export const AgreeShowsCompleteThenDoneReturnsToWelcome: Story = {
         name: 'Welcome to Richmond Rod and Gun Club',
       }),
     ).toBeVisible();
+  },
+};
+
+export const AgreeRecordsWaiver: Story = {
+  render: function AgreeRecordsWaiverRender(args) {
+    const bus = createScanBus();
+    return (
+      <div>
+        <button
+          type="button"
+          onClick={() => {
+            bus.start();
+            bus.scan(US_PAYLOAD);
+          }}
+        >
+          Simulate scan
+        </button>
+        <CheckInJourney {...args} {...bus.props} />
+      </div>
+    );
+  },
+  args: {
+    recordWaiverAgreement: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Simulate scan' }),
+    );
+    await waitFor(async () => {
+      await expect(canvas.getByRole('button', { name: 'Agree' })).toBeVisible();
+    });
+    await userEvent.click(canvas.getByRole('button', { name: 'Agree' }));
+    await expect(args.recordWaiverAgreement).toHaveBeenCalledWith('Jane Smith');
   },
 };

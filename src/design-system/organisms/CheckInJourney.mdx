@@ -21,6 +21,7 @@ import * as Stories from './CheckInJourney.stories';
 - A readable US licence scan stores the guest name and shows `WaiverSurface`.
 - An unreadable scan returns to welcome with a retry message.
 - Agree shows `CheckInCompleteSurface` with the guest name.
+- Agree may call `recordWaiverAgreement` with the guest name when the page supplies that handler.
 - Done returns to welcome.
 - After 10 seconds on check-in complete, returns to welcome.
 - Receives scanner arm, disarm, subscribe, scan-start subscribe, and licence-name reading from the page. It does not construct the scanner.
