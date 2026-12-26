@@ -1,0 +1,24 @@
+---
+description: Ground research, design, and engineering in their own atomic methods
+alwaysApply: true
+---
+
+# Atomic Product Development
+
+Follow `docs/atomic-product-development.md`.
+
+The owner's frame is why / what / how:
+
+- Atomic Research establishes why.
+- Atomic Design establishes what.
+- Atomic Engineering establishes how.
+
+That frame is the owner's. Do not attribute it to Pidcock or Frost.
+
+Ground published methods in their sources:
+
+- Atomic Research is Daniel Pidcock. Use experiments, facts, insights, and conclusions. Facts are observations. Insights are interpretation. Conclusions are recommendations.
+- Atomic Design is Brad Frost. Use atoms, molecules, organisms, templates, and pages for the interface system. Follow `docs/ux/atomic-design-system.md` for this kiosk.
+- Atomic Engineering is this project's owner. After requirements, proceed Patterns → Primitives → Packages → Products. A feature is a package. The pattern catalogue is `docs/architecture/README.md`.
+
+Do not invent research facts. Do not treat an insight as a fact. Do not start engineering primitives before the patterns for that work are chosen. Do not reuse one discipline's atoms as another discipline's atoms.

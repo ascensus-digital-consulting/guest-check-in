@@ -1,0 +1,14 @@
+---
+description: Ports and adapters boundaries for the guest check-in kiosk
+alwaysApply: true
+---
+
+# Hexagonal architecture
+
+Follow `docs/architecture/hexagonal.md`.
+
+Dependencies point inward. Domain and application code must not import adapters, the design system, Next.js, or the DOM. Adapters implement application ports. The design system must not import domain types, application ports, or adapters. Composition roots construct adapters and depend on ports.
+
+Device I/O belongs in adapters, outside the visual atom catalogue.
+
+Do not implement ports or adapters until the relevant architecture patterns are recorded and chosen.

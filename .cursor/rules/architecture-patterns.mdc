@@ -1,0 +1,14 @@
+---
+description: Record and follow the architecture pattern catalogue before implementation
+alwaysApply: true
+---
+
+# Architecture patterns
+
+Follow `docs/architecture/README.md`.
+
+Choose and record patterns before writing primitives. Mark open patterns as open. Do not implement a primitive for an open pattern.
+
+Keep HID scanner or other adapter-slice notes out of pattern records.
+
+Open product, research, and engineering questions live in `docs/architecture/open-questions.md`. Do not invent answers to those questions.

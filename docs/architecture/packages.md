@@ -1,0 +1,30 @@
+# Reusable packages
+
+Status: Chosen direction
+
+This document records an Atomic Engineering pattern. See `docs/atomic-product-development.md` and `docs/architecture/README.md`.
+
+## 1. Purpose
+
+Wherever possible, extract functionality into reusable packages for use across projects. In Atomic Engineering, a package is a composition of primitives that delivers a capability. A feature is a package.
+
+A package may later also be a published library. Features are packages inside the product even before extraction.
+
+## 2. Extraction rule
+
+Extract a primitive or package when the contract is generic, or when a second project needs the same contract. Keep product-specific rules in the product or in the feature package.
+
+Candidate cross-project packages, once their patterns are chosen:
+
+- `Maybe` and contract assertions
+- Structured logging and boundary wrappers
+- Identity token and pepper rotation
+- PII sealing and opening
+- Authentication pipeline and permission policy
+
+Guest check-in, waiver rules, and RRGC surfaces stay in this product.
+
+## 3. Open questions
+
+- Which packages are published libraries on first extraction, and which remain internal packages
+- When the first extraction happens relative to the first check-in feature

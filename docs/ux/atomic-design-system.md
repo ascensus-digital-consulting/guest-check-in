@@ -4,7 +4,9 @@ Status: Initial specification
 
 ## 1. Purpose
 
-A maintainable, code-native design system that can be built and extended directly by engineers and AI agents. Atomic Design is a shared language for semantic responsibility and abstraction boundaries, not a measure of implementation complexity.
+A maintainable, code-native design system that can be built and extended directly by engineers and AI agents. This system applies Brad Frost's Atomic Design: atoms, molecules, organisms, templates, and pages as a language for interface design systems. Atomic Design is a shared language for semantic responsibility and abstraction boundaries, not a measure of implementation complexity.
+
+The parent product frame is `docs/atomic-product-development.md`. Frost's published method is the interface system. It is not the owner's Atomic Engineering sequence of patterns, primitives, packages, and products.
 
 ## 1.1 Vocabulary
 

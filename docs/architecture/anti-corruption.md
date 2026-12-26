@@ -1,0 +1,24 @@
+# Anti-corruption layers
+
+Status: Chosen direction
+
+This document records an Atomic Engineering pattern. See `docs/architecture/README.md`.
+
+## 1. Purpose
+
+Keep foreign models out of the domain. Translate at the edges.
+
+## 2. UI boundary
+
+Pages provide view models. Surfaces render those view models. The mapping from domain results to view models is the UI anti-corruption layer.
+
+UI validation, such as form schemas, protects the form. Domain validation protects the record. Both gates exist.
+
+## 3. Persistence and external systems
+
+Database rows, scan payloads, auth-library sessions, and third-party responses stay in adapters. The domain sees its own types. Adapters own the translation.
+
+## 4. Candidate primitives
+
+- View-model mapping at composition roots
+- Persistence and external-system adapters for each driven port

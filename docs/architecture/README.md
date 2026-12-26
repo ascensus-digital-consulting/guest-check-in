@@ -1,0 +1,35 @@
+# Architecture
+
+Status: Initial specification
+
+This catalogue records the Atomic Engineering discussion for guest check-in. Patterns come first. Primitives, packages, and product composition follow after the relevant patterns are chosen.
+
+See `docs/atomic-product-development.md` for the parent frame.
+
+## Pattern catalogue
+
+| Pattern                         | Document                                         | Status                                        |
+| ------------------------------- | ------------------------------------------------ | --------------------------------------------- |
+| Hexagonal architecture          | [hexagonal.md](hexagonal.md)                     | Chosen direction                              |
+| Domain layer and `Maybe<T>`     | [domain.md](domain.md)                           | Chosen direction, with open modelling choices |
+| Anti-corruption layers          | [anti-corruption.md](anti-corruption.md)         | Chosen direction                              |
+| Design by Contract              | [design-by-contract.md](design-by-contract.md)   | Chosen direction                              |
+| Structured logging              | [observability.md](observability.md)             | Chosen direction                              |
+| Server boundary exceptions      | [observability.md](observability.md)             | Chosen direction                              |
+| Authentication library          | [identity-and-access.md](identity-and-access.md) | Open                                          |
+| Authentication pipeline         | [identity-and-access.md](identity-and-access.md) | Chosen direction                              |
+| RBAC as permission policy       | [identity-and-access.md](identity-and-access.md) | Chosen direction                              |
+| TOTP MFA                        | [identity-and-access.md](identity-and-access.md) | Chosen direction, surfaces still open         |
+| reCAPTCHA                       | [identity-and-access.md](identity-and-access.md) | Chosen as a capability, placement still open  |
+| Reusable packages               | [packages.md](packages.md)                       | Chosen direction                              |
+| PII sealing and offline decrypt | [pii-and-identity.md](pii-and-identity.md)       | Open, owner still considering encryption      |
+| Return-visitor token            | [pii-and-identity.md](pii-and-identity.md)       | Open, hash input still undecided              |
+| Key and pepper rotation         | [pii-and-identity.md](pii-and-identity.md)       | Required if sealing and tokens are adopted    |
+
+## Open questions
+
+Design and research questions that engineering is waiting on are in [open-questions.md](open-questions.md).
+
+## Implementation rule
+
+Do not implement a primitive for a pattern that is still open. Do not mix a later adapter slice, such as scanner capture, into these pattern records.
