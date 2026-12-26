@@ -8,14 +8,12 @@ export type HidScannerViewProps = {
 };
 
 export function HidScannerView({ scanner }: Readonly<HidScannerViewProps>) {
-  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
-
-  React.useEffect(() => {
-    scanner.attach(textareaRef.current);
-    return () => {
-      scanner.attach(null);
-    };
-  }, [scanner]);
+  const attachCapture = React.useCallback(
+    (node: HTMLTextAreaElement | null) => {
+      scanner.attach(node);
+    },
+    [scanner],
+  );
 
   return (
     <textarea
@@ -23,10 +21,11 @@ export function HidScannerView({ scanner }: Readonly<HidScannerViewProps>) {
       autoCapitalize="off"
       autoComplete="off"
       autoCorrect="off"
-      className="absolute top-0 left-0 h-px min-h-px w-px resize-none overflow-hidden border-0 p-0 opacity-0 shadow-none ring-0"
+      className="pointer-events-none fixed top-0 left-0 h-px min-h-px w-px resize-none overflow-hidden border-0 p-0 opacity-0 shadow-none ring-0"
       inputMode="none"
-      ref={textareaRef}
+      ref={attachCapture}
       spellCheck={false}
+      tabIndex={-1}
     />
   );
 }

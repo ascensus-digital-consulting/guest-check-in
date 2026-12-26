@@ -36,7 +36,9 @@ function HidScannerHarness({ onScan, onScanStart }: Readonly<HarnessProps>) {
 }
 
 function getCaptureField(canvasElement: HTMLElement) {
-  return within(canvasElement).getByRole('textbox', { name: 'Scanner input' });
+  return within(canvasElement).getByRole('textbox', {
+    name: 'Scanner input',
+  }) as HTMLTextAreaElement;
 }
 
 async function armScanner(canvasElement: HTMLElement) {
@@ -185,6 +187,20 @@ export const DisarmReleasesFocus: Story = {
       window.setTimeout(resolve, 50);
     });
     await expect(field).not.toHaveFocus();
+  },
+};
+
+export const CompletesScanWhenValueChangesWithoutInputEvent: Story = {
+  play: async ({ canvasElement, args }) => {
+    const field = getCaptureField(canvasElement);
+    await armScanner(canvasElement);
+    field.value = SINGLE_LINE_SCAN;
+    await waitFor(async () => {
+      await expect(args.onScanStart).toHaveBeenCalledTimes(1);
+    });
+    await waitFor(async () => {
+      await expect(args.onScan).toHaveBeenCalledWith(SINGLE_LINE_SCAN);
+    });
   },
 };
 

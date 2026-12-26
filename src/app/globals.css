@@ -49,9 +49,13 @@
     /* Cap height to baseline. Descenders stay in the font; wrapped lines
        keep the type scale's line-height. */
     text-box-edge: cap alphabetic;
+    overflow: hidden;
+    overscroll-behavior: none;
   }
   body {
     @apply min-h-dvh bg-background text-foreground;
+    overflow: hidden;
+    overscroll-behavior: none;
     padding: env(safe-area-inset-top) env(safe-area-inset-right)
       env(safe-area-inset-bottom) env(safe-area-inset-left);
   }

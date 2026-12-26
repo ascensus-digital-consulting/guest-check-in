@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { parseUsDrivingLicenceName } from '@/adapters/aamva/parseUsDrivingLicenceName';
 import { createHidScanner } from '@/adapters/hid/createHidScanner';
 import { HidScannerView } from '@/adapters/hid/HidScannerView';
@@ -20,17 +20,29 @@ async function recordWaiverAgreement(guestName: string) {
 
 export function GuestCheckInPage() {
   const [scanner] = useState(() => createHidScanner());
+  const armScanner = useCallback(() => scanner.arm(), [scanner]);
+  const disarmScanner = useCallback(() => scanner.disarm(), [scanner]);
+  const subscribeToScan = useCallback(
+    (handler: (payload: string) => void) => scanner.subscribe(handler),
+    [scanner],
+  );
+  const subscribeToScanStart = useCallback(
+    (handler: () => void) => scanner.subscribeToScanStart(handler),
+    [scanner],
+  );
+  const readLicenceName = useCallback(
+    (payload: string) => parseUsDrivingLicenceName(payload),
+    [],
+  );
 
   return (
-    <div className="relative min-h-dvh">
+    <div className="relative min-h-dvh overflow-hidden">
       <CheckInJourney
-        armScanner={() => scanner.arm()}
-        disarmScanner={() => scanner.disarm()}
-        subscribeToScan={(handler) => scanner.subscribe(handler)}
-        subscribeToScanStart={(handler) =>
-          scanner.subscribeToScanStart(handler)
-        }
-        readLicenceName={(payload) => parseUsDrivingLicenceName(payload)}
+        armScanner={armScanner}
+        disarmScanner={disarmScanner}
+        subscribeToScan={subscribeToScan}
+        subscribeToScanStart={subscribeToScanStart}
+        readLicenceName={readLicenceName}
         recordWaiverAgreement={recordWaiverAgreement}
       />
       <HidScannerView scanner={scanner} />

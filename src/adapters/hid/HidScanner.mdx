@@ -17,6 +17,8 @@ HID adapter for the `Scanner` port. It is kiosk device I/O, not a design-system 
 - Reports scan start on the first captured character of a new scan, before the payload is complete.
 - Stays visually hidden and focusable. The control remains in the document.
 - Does not take focus until `arm()`. After `arm()`, restores focus after blur.
+- Focuses the capture field without scrolling the page.
+- Watches the capture field value while armed, including when WebKit inserts text without an `input` event.
 - After `disarm()`, does not reclaim focus.
 - Completes a scan after a short pause with no further keystrokes. Enter is part of the payload.
 - Treats brief pauses between PDF417 lines as part of the same scan.

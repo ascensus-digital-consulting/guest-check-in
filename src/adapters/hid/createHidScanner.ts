@@ -5,22 +5,35 @@ import type {
 } from '@/application/ports/scanner';
 
 export const SCAN_IDLE_MS = 500;
+export const SCAN_WATCH_MS = 50;
 
 export type HidScanner = Scanner & {
   attach: (node: HTMLTextAreaElement | null) => void;
 };
 
-export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
+export function createHidScanner(
+  idleMs = SCAN_IDLE_MS,
+  watchMs = SCAN_WATCH_MS,
+): HidScanner {
   let node: HTMLTextAreaElement | null = null;
   let armed = false;
   let scanInProgress = false;
+  let lastSeenValue = '';
   let idleTimer: ReturnType<typeof setTimeout> | null = null;
+  let watchTimer: ReturnType<typeof setInterval> | null = null;
   const handlers = new Set<ScanHandler>();
   const startHandlers = new Set<ScanStartHandler>();
 
+  function holdViewport() {
+    if (window.scrollX !== 0 || window.scrollY !== 0) {
+      window.scrollTo(0, 0);
+    }
+  }
+
   function focusCapture() {
     if (node && document.contains(node)) {
-      node.focus();
+      node.focus({ preventScroll: true });
+      holdViewport();
     }
   }
 
@@ -28,6 +41,13 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     if (idleTimer !== null) {
       clearTimeout(idleTimer);
       idleTimer = null;
+    }
+  }
+
+  function stopWatching() {
+    if (watchTimer !== null) {
+      clearInterval(watchTimer);
+      watchTimer = null;
     }
   }
 
@@ -41,6 +61,7 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     idleTimer = null;
     scanInProgress = false;
     const value = node?.value ?? '';
+    lastSeenValue = '';
     if (value.length === 0) {
       return;
     }
@@ -55,8 +76,9 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     }
   }
 
-  function handleInput() {
+  function noteCapturedValue() {
     const value = node?.value ?? '';
+    lastSeenValue = value;
     if (value.length === 0) {
       return;
     }
@@ -66,6 +88,30 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     }
     clearIdleTimer();
     idleTimer = setTimeout(completeScan, idleMs);
+    holdViewport();
+  }
+
+  function handleInput() {
+    noteCapturedValue();
+  }
+
+  function observeCapture() {
+    if (!armed || !node) {
+      return;
+    }
+    if (node.value !== lastSeenValue) {
+      noteCapturedValue();
+      return;
+    }
+    holdViewport();
+  }
+
+  function startWatching() {
+    if (watchTimer !== null) {
+      return;
+    }
+    lastSeenValue = node?.value ?? '';
+    watchTimer = setInterval(observeCapture, watchMs);
   }
 
   function handleBlur() {
@@ -86,19 +132,28 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
     node.removeEventListener('input', handleInput);
     node.removeEventListener('blur', handleBlur);
     clearIdleTimer();
+    stopWatching();
     scanInProgress = false;
+    lastSeenValue = '';
     node = null;
   }
 
   return {
     arm() {
       armed = true;
+      if (node && !scanInProgress) {
+        node.value = '';
+        lastSeenValue = '';
+      }
       focusCapture();
+      startWatching();
     },
     disarm() {
       armed = false;
       scanInProgress = false;
       clearIdleTimer();
+      stopWatching();
+      node?.blur();
     },
     subscribe(handler) {
       handlers.add(handler);
@@ -122,6 +177,7 @@ export function createHidScanner(idleMs = SCAN_IDLE_MS): HidScanner {
       node.addEventListener('blur', handleBlur);
       if (armed) {
         focusCapture();
+        startWatching();
       }
     },
   };
