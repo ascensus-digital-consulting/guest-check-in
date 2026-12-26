@@ -16,7 +16,7 @@ UI validation, such as form schemas, protects the form. Domain validation protec
 
 ## 3. Persistence and external systems
 
-Database rows, scan payloads, auth-library sessions, and third-party responses stay in adapters. The domain sees its own types. Adapters own the translation.
+Database rows, scan payloads, auth-library sessions, and third-party responses stay in adapters. The domain sees its own types, including branded types. Adapters own the translation and call `ensures...` when a raw value becomes a branded value. See [branded-types.md](branded-types.md).
 
 ## 4. Candidate primitives
 

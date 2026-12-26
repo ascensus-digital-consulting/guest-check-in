@@ -6,7 +6,7 @@ This document records an Atomic Engineering pattern. See `docs/architecture/READ
 
 ## 1. Purpose
 
-The domain holds product meaning and rules. Domain values do not use `null` or `undefined`. Absence is converted to a lightweight `Maybe<T>` at the domain boundary.
+The domain holds product meaning and rules. Domain values do not use `null` or `undefined`. Absence is converted to a lightweight `Maybe<T>` at the domain boundary. Domain values that have invariants, such as identifiers and non-empty text, use branded types. See [branded-types.md](branded-types.md).
 
 ## 2. Maybe
 
@@ -26,4 +26,5 @@ The domain holds product meaning and rules. Domain values do not use `null` or `
 ## 4. Candidate primitives
 
 - `Maybe<T>`
+- Branded domain values and their `ensures...` / `asserts...` companions
 - Domain result or error type, once chosen

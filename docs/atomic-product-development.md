@@ -72,7 +72,7 @@ After product requirements are in place, technical design proceeds in this order
 
 Choose and record patterns before writing the primitives that implement them. Compose packages from primitives. Compose the product from packages.
 
-Engineering primitives are not design-system atoms. `Maybe<T>` is an engineering primitive. `Button` is a design-system atom.
+Engineering primitives are not design-system atoms. `Maybe<T>` and `Guid` are engineering primitives. `Button` is a design-system atom.
 
 The current pattern catalogue is `docs/architecture/README.md`.
 

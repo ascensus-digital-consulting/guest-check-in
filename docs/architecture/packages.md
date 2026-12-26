@@ -16,7 +16,7 @@ Extract a primitive or package when the contract is generic, or when a second pr
 
 Candidate cross-project packages, once their patterns are chosen:
 
-- `Maybe` and contract assertions
+- `Maybe`, branded types, and contract assertions
 - Structured logging and boundary wrappers
 - Identity token and pepper rotation
 - PII sealing and opening

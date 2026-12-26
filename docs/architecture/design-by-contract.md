@@ -20,7 +20,10 @@ Guest-facing and operator-facing expected outcomes stay as values: invalid form 
 
 Assertions guard the contract. They do not replace validation.
 
+Branded types carry invariants through `ensures...` and check preconditions and postconditions through `asserts...`. See [branded-types.md](branded-types.md).
+
 ## 4. Candidate primitives
 
 - `assert(condition, message)`
 - `ContractViolationError`
+- Branded-type `ensures...` and `asserts...` companions
