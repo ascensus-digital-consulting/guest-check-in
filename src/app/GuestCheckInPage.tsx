@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { parseUsDrivingLicenceName } from '@/adapters/aamva/parseUsDrivingLicenceName';
 import { createHidScanner } from '@/adapters/hid/createHidScanner';
+import { DiagnosticHidCaptureView } from '@/adapters/hid/DiagnosticHidCaptureView';
 import { HidScannerView } from '@/adapters/hid/HidScannerView';
 import { CheckInJourney } from '@/design-system/organisms/CheckInJourney';
 
@@ -21,6 +22,11 @@ export function GuestCheckInPage() {
         readLicenceName={(payload) => parseUsDrivingLicenceName(payload)}
       />
       <HidScannerView scanner={scanner} />
+      <DiagnosticHidCaptureView
+        viewModel={{
+          onFocus: () => scanner.disarm(),
+        }}
+      />
     </div>
   );
 }
