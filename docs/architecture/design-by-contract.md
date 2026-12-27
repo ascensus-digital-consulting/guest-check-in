@@ -1,29 +1,162 @@
 # Design by Contract
 
-Status: Chosen direction
+Status: Chosen direction, with open modelling choices
 
 This document records an Atomic Engineering pattern. See `docs/architecture/README.md`.
 
+The contract language is the three clauses. Clause names are nouns. Runtime check functions are verbs that name those clauses.
+
 ## 1. Purpose
 
-Guard programmer assumptions with contracts. Use `ContractViolationError` and assertions for broken preconditions, postconditions, and invariants.
+Guard programmer assumptions with contracts. Every contracted function or value states what must be true, who is responsible, and what happens when a programmer breaks that statement.
 
-## 2. What throws
+A contract has three clauses:
 
-A contract violation is a programmer error. Examples: a use case received a value a parser already claimed was valid; a repository returned a record missing a required field; a decrypt path was called from a composition root that must not decrypt.
+| Clause        | Meaning                                   | Responsibility |
+| ------------- | ----------------------------------------- | -------------- |
+| Precondition  | What must be true on entry                | Caller         |
+| Postcondition | What the function guarantees on exit      | Callee         |
+| Invariant     | What remains true of a value or aggregate | Type or owner  |
 
-Contract violations throw, log, and reach the server boundary.
+A broken clause is a contract violation. A contract violation is a programmer error.
 
-## 3. What returns as a value
+## 2. Precondition
 
-Guest-facing and operator-facing expected outcomes stay as values: invalid form input, unknown visitor, failed incident decrypt because the key is missing or wrong.
+A precondition is the caller's obligation. The callee may rely on it.
 
-Assertions guard the contract. They do not replace validation.
+Examples of a precondition:
 
-Branded types carry invariants through `ensures...` and check preconditions and postconditions through `asserts...`. See [branded-types.md](branded-types.md).
+- A use case received a value a parser already claimed was valid
+- A decrypt path was called only from a composition root that is allowed to decrypt
+- An identifier already accepted as a branded value still satisfies that type
 
-## 4. Candidate primitives
+If a precondition fails, the caller is at fault. The failure is a contract violation: `PreconditionViolationError`.
 
-- `assert(condition, message)`
+Untrusted input is outside this clause. See validation below.
+
+The runtime check is `checkPrecondition(condition, message)`.
+
+## 3. Postcondition
+
+A postcondition is the callee's obligation. The caller may rely on it.
+
+Examples of a postcondition:
+
+- A repository returns a record that still has the required field
+- A function that accepted an identifier returns a result that keeps that identifier
+- A contracted function returns either its success value or a documented expected outcome
+
+If a postcondition fails, the callee is at fault. The failure is a contract violation: `PostconditionViolationError`.
+
+The runtime check is `checkPostcondition(condition, message)`.
+
+## 4. Invariant
+
+An invariant is what remains true of a value or aggregate for as long as that value or aggregate exists.
+
+Examples of an invariant:
+
+- A branded identifier is always a valid identifier
+- Non-empty text is never empty
+- An aggregate remains consistent after each successful operation
+
+Construction establishes an invariant. Later checks confirm that an already established invariant still holds. See [branded-types.md](branded-types.md).
+
+If an invariant fails, the type or owner is at fault. The failure is a contract violation: `InvariantViolationError`.
+
+The runtime check is `checkInvariant(condition, message)`.
+
+## 5. Contract violation, expected outcome, and infrastructure failure
+
+These three results stay distinct.
+
+| Result                 | Meaning                           | Handling                                      |
+| ---------------------- | --------------------------------- | --------------------------------------------- |
+| Contract violation     | A programmer broke a clause       | Throw the matching clause violation error     |
+| Expected outcome       | A known business or operator case | Return a value                                |
+| Infrastructure failure | A dependency failed               | Throw, with the original failure as the cause |
+
+A broken clause throws a clause-specific error: `PreconditionViolationError`, `PostconditionViolationError`, or `InvariantViolationError`. Each inherits from `ContractViolationError` and records the clause and the message. The server boundary catches `ContractViolationError`. Contract violations throw, log, and reach that boundary. See [observability.md](observability.md).
+
+Expected outcomes stay as values: invalid form input, unknown visitor, failed incident decrypt because the key is missing or wrong. The result type beside `Maybe<T>` is still open. See [domain.md](domain.md) and [open-questions.md](open-questions.md).
+
+Clause checks guard the contract. They do not replace validation.
+
+## 6. Validation and contracts
+
+Validation protects a boundary that receives untrusted input. A guest typing an empty name is an expected outcome. That failure returns as a value.
+
+A contract protects a programmer assumption after a value has already been accepted. A failed clause check after that acceptance is a contract violation.
+
+UI validation and domain contracts both exist. See [anti-corruption.md](anti-corruption.md).
+
+A trust boundary parses or validates untrusted input once. Inner functions then rely on the accepted types and check their clauses. They do not repeat the boundary parse.
+
+## 7. Where clauses are checked
+
+- Preconditions are checked on entry.
+- Postconditions are checked on exit, before the result is returned.
+- Invariants are checked when a value is constructed, and whenever an aggregate must still be consistent.
+
+Domain functions, application use cases, adapters, and mappers may all carry contracts. The clause, the responsible party, and the failure kind stay the same in every layer.
+
+Messages for contract violations must not echo secrets or sensitive personal data.
+
+## 8. Relationship to types, documentation, and tests
+
+Compile-time types carry what the type system can express: branded values, absence as `Maybe<T>`, and documented result shapes.
+
+Runtime clause checks cover what the type system cannot keep honest on its own: a claimed branded value, a cross-field rule, a returned identity, an aggregate invariant.
+
+Each clause check uses a TypeScript assertion predicate, so a successful check narrows the condition.
+
+Each contracted export records its clauses. Tests treat those clauses as the contract:
+
+- A happy path proves the postcondition
+- Each documented expected outcome returns as a value
+- Each documented precondition, when broken, throws `PreconditionViolationError`
+- Each documented postcondition, when broken, throws `PostconditionViolationError`
+- Each documented invariant, when broken, throws `InvariantViolationError`
+
+## 9. Portable package
+
+Design by Contract is an internal package in this repository: `packages/design-by-contract`. See [packages.md](packages.md).
+
+The package owns the generic contract machinery:
+
+- The three clauses and their responsibilities
 - `ContractViolationError`
-- Branded-type `ensures...` and `asserts...` companions
+- `PreconditionViolationError`, `PostconditionViolationError`, and `InvariantViolationError`
+- `checkPrecondition`, `checkPostcondition`, and `checkInvariant`
+- The rule that a contract violation is a programmer error
+
+The package does not own:
+
+- Product outcomes, such as an unknown visitor or an unreadable scan
+- Product types and product invariants
+- Logging adapters, server-boundary wrappers, or UI mapping
+- Validation schemas
+- Framework, persistence, or device code
+
+`Maybe` and branded types remain companion candidates. Whether they join a later published library is still open.
+
+A product applies this pattern by stating its own clauses and expected outcomes. The package supplies the shared meaning of those clauses and the shared failure type.
+
+This first delivery stays internal to this product. Publication as a library is a later decision.
+
+## 10. Primitives
+
+- `ContractViolationError`
+- `PreconditionViolationError`
+- `PostconditionViolationError`
+- `InvariantViolationError`
+- `checkPrecondition(condition, message)`
+- `checkPostcondition(condition, message)`
+- `checkInvariant(condition, message)`
+
+Branded-type companions that establish an invariant and re-check a claimed invariant remain unwritten until that companion API is chosen.
+
+## 11. Open modelling choices
+
+- Whether a later published Design by Contract library also includes `Maybe` and branded types
+- Branded-type companion API: whether construction returns the branded value, whether a re-check uses a TypeScript assertion predicate, and whether a failed construction check always throws `ContractViolationError`. See [branded-types.md](branded-types.md) and [open-questions.md](open-questions.md).

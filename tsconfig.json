@@ -19,7 +19,10 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@internal/design-by-contract": [
+        "./packages/design-by-contract/src/index.ts"
+      ]
     }
   },
   "include": [

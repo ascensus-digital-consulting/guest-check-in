@@ -24,6 +24,7 @@ Do not invent answers here.
 5. Is this architecture for the guest kiosk only, or for a wider club platform?
 6. For branded types, does `ensures...` return the branded value, and does `asserts...` use a TypeScript assertion predicate?
 7. Does a failed `ensures...` always throw `ContractViolationError`, or can the UI boundary receive a validation result?
+8. Does a later published Design by Contract library also include `Maybe` and branded types?
 
 ## Research
 

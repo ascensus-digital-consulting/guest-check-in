@@ -1,0 +1,16 @@
+{
+  "name": "@internal/design-by-contract",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Design by Contract primitives: clause checks, ContractViolationError, and clause-specific violation errors.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src"
+  ]
+}

@@ -30,7 +30,7 @@ Examples of the naming pattern:
 
 ## 3. Relationship to other patterns
 
-- Design by Contract supplies `ContractViolationError` and the rule that programmer errors throw. See [design-by-contract.md](design-by-contract.md).
+- Design by Contract names the three clauses: precondition, postcondition, and invariant. A branded type carries an invariant. Construction establishes that invariant. A precondition or postcondition may require that the invariant still holds. A broken clause throws `ContractViolationError`. See [design-by-contract.md](design-by-contract.md).
 - The domain uses branded types for values that must not be `null` or `undefined`. Absence remains `Maybe<T>`. See [domain.md](domain.md).
 - Adapters convert foreign strings and identifiers into branded types at the boundary. See [anti-corruption.md](anti-corruption.md).
 
