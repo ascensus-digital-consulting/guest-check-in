@@ -22,13 +22,13 @@ import {
 
 Clause names are nouns. Check functions are verbs.
 
-| Clause        | Check                                    | Thrown error                  | Responsibility |
-| ------------- | ---------------------------------------- | ----------------------------- | -------------- |
-| Precondition  | `checkPrecondition(condition, message)`  | `PreconditionViolationError`  | Caller         |
-| Postcondition | `checkPostcondition(condition, message)` | `PostconditionViolationError` | Callee         |
-| Invariant     | `checkInvariant(condition, message)`     | `InvariantViolationError`     | Type or owner  |
+| Clause        | Check                                           | Thrown error                  | Responsibility |
+| ------------- | ----------------------------------------------- | ----------------------------- | -------------- |
+| Precondition  | `checkPrecondition(value, predicate, message)`  | `PreconditionViolationError`  | Caller         |
+| Postcondition | `checkPostcondition(value, predicate, message)` | `PostconditionViolationError` | Callee         |
+| Invariant     | `checkInvariant(value, predicate, message)`     | `InvariantViolationError`     | Type or owner  |
 
-Each check uses a TypeScript assertion predicate. After a successful check, the condition is narrowed.
+Each check receives the value, a yes-or-no predicate, and a message. The checker applies the predicate to the value. The clause name chooses the error.
 
 A failed check throws immediately. Let that error bubble. Catch `ContractViolationError` at the server boundary. Do not catch a clause error to recover or to turn a bug into a business result.
 
@@ -38,13 +38,22 @@ Check a precondition on entry, do the work, then check the postcondition before 
 
 ```ts
 function renameAccount(accountId: string, name: string): string {
-  checkPrecondition(accountId.length > 0, 'accountId must already be accepted');
-  checkPrecondition(name.length > 0, 'name must already be accepted');
+  checkPrecondition(
+    accountId,
+    (value) => value.length > 0,
+    'accountId must already be accepted',
+  );
+  checkPrecondition(
+    name,
+    (value) => value.length > 0,
+    'name must already be accepted',
+  );
 
   const renamed = `${accountId}:${name}`;
 
   checkPostcondition(
-    renamed.startsWith(`${accountId}:`),
+    renamed,
+    (value) => value.startsWith(`${accountId}:`),
     'renamed account must keep the accepted identifier',
   );
 
@@ -52,20 +61,31 @@ function renameAccount(accountId: string, name: string): string {
 }
 ```
 
+A named predicate can be passed directly:
+
+```ts
+function isPositiveInteger(value: number): boolean {
+  return Number.isInteger(value) && value > 0;
+}
+
+function startTimer(delay: number): void {
+  checkPrecondition(
+    delay,
+    isPositiveInteger,
+    'delay must already be a positive integer',
+  );
+}
+```
+
 Check an invariant when a value is constructed, and whenever an aggregate must still be consistent.
 
 ```ts
 function createNonEmptyText(value: string): string {
-  checkInvariant(value.length > 0, 'text must remain non-empty');
-  return value;
-}
-```
-
-After a successful check, TypeScript can rely on the narrowed condition:
-
-```ts
-function readAccepted(value: string | undefined): string {
-  checkPrecondition(value !== undefined, 'value must already be accepted');
+  checkInvariant(
+    value,
+    (text) => text.length > 0,
+    'text must remain non-empty',
+  );
   return value;
 }
 ```
@@ -80,7 +100,11 @@ Each clause error inherits from `ContractViolationError` and records:
 
 ```ts
 try {
-  checkPrecondition(false, 'caller must supply a valid value');
+  checkPrecondition(
+    '',
+    (value) => value.length > 0,
+    'caller must supply a valid value',
+  );
 } catch (error) {
   if (error instanceof PreconditionViolationError) {
     // error.clause === 'precondition'

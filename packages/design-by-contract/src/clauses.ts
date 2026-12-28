@@ -4,29 +4,32 @@ import {
   PreconditionViolationError,
 } from './contract-violation-errors';
 
-export function checkPrecondition(
-  condition: unknown,
+export function checkPrecondition<T>(
+  value: T,
+  predicate: (value: T) => boolean,
   message: string,
-): asserts condition {
-  if (!condition) {
+): void {
+  if (predicate(value) !== true) {
     throw new PreconditionViolationError(message);
   }
 }
 
-export function checkPostcondition(
-  condition: unknown,
+export function checkPostcondition<T>(
+  value: T,
+  predicate: (value: T) => boolean,
   message: string,
-): asserts condition {
-  if (!condition) {
+): void {
+  if (predicate(value) !== true) {
     throw new PostconditionViolationError(message);
   }
 }
 
-export function checkInvariant(
-  condition: unknown,
+export function checkInvariant<T>(
+  value: T,
+  predicate: (value: T) => boolean,
   message: string,
-): asserts condition {
-  if (!condition) {
+): void {
+  if (predicate(value) !== true) {
     throw new InvariantViolationError(message);
   }
 }

@@ -1,7 +1,4 @@
-import {
-  checkInvariant,
-  checkPrecondition,
-} from '@internal/design-by-contract';
+import { checkInvariant } from '@internal/design-by-contract';
 
 declare const millisecondBrand: unique symbol;
 
@@ -16,12 +13,6 @@ export function isMillisecond(value: unknown): boolean {
 }
 
 export function ensuresMillisecond(value: unknown): Millisecond {
-  checkInvariant(isMillisecond(value), MILLISECOND_MESSAGE);
+  checkInvariant(value, isMillisecond, MILLISECOND_MESSAGE);
   return value as Millisecond;
-}
-
-export function assertsMillisecond(
-  value: Millisecond,
-): asserts value is Millisecond {
-  checkPrecondition(isMillisecond(value), MILLISECOND_MESSAGE);
 }

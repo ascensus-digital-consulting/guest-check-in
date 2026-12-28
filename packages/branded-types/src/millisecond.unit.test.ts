@@ -1,14 +1,6 @@
-import {
-  InvariantViolationError,
-  PreconditionViolationError,
-} from '@internal/design-by-contract';
+import { InvariantViolationError } from '@internal/design-by-contract';
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import {
-  assertsMillisecond,
-  ensuresMillisecond,
-  isMillisecond,
-  type Millisecond,
-} from './index';
+import { ensuresMillisecond, isMillisecond, type Millisecond } from './index';
 
 describe('isMillisecond', () => {
   it('accepts a positive integer', () => {
@@ -48,24 +40,6 @@ describe('ensuresMillisecond', () => {
     expect(() => {
       ensuresMillisecond('500');
     }).toThrow(InvariantViolationError);
-  });
-});
-
-describe('assertsMillisecond', () => {
-  it('accepts a claimed Millisecond that still satisfies the invariant', () => {
-    const value = ensuresMillisecond(500);
-
-    expect(() => {
-      assertsMillisecond(value);
-    }).not.toThrow();
-  });
-
-  it('throws PreconditionViolationError when a claimed Millisecond breaks the invariant', () => {
-    const forged = 0 as Millisecond;
-
-    expect(() => {
-      assertsMillisecond(forged);
-    }).toThrow(PreconditionViolationError);
   });
 });
 

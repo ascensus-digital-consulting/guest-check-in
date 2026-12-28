@@ -10,7 +10,6 @@ This package contains `Millisecond` and `NonEmptyString`.
 
 ```ts
 import {
-  assertsMillisecond,
   assertsNonEmptyString,
   ensuresMillisecond,
   ensuresNonEmptyString,
@@ -53,11 +52,17 @@ A source literal such as `500` goes straight to `ensuresMillisecond`.
 
 ## Re-check
 
-`assertsMillisecond(value: Millisecond): asserts value is Millisecond` checks a value that already claims to be a `Millisecond`.
+A public function that receives a `Millisecond` checks its own precondition on entry:
 
 ```ts
+import { checkPrecondition } from '@internal/design-by-contract';
+
 function startTimer(delay: Millisecond): void {
-  assertsMillisecond(delay);
+  checkPrecondition(
+    delay,
+    isMillisecond,
+    'delay must already be a Millisecond',
+  );
   // delay is a positive integer
 }
 ```
@@ -65,8 +70,6 @@ function startTimer(delay: Millisecond): void {
 Call this on entry to every public function that receives a `Millisecond`, until this repository requires type-aware lint that rejects unsafe casts. Internal helpers may rely on a value that already crossed that public boundary.
 
 A failed re-check throws `PreconditionViolationError`. The caller owed a real `Millisecond`.
-
-`assertsMillisecond` accepts `Millisecond`, not `unknown`. `unknown` is the mint’s input.
 
 ## Validation
 
@@ -84,7 +87,7 @@ Use this for untrusted input. A false result is an expected outcome. After `isMi
 
 ## NonEmptyString
 
-`NonEmptyString` follows the same companion pattern as `Millisecond`.
+`NonEmptyString` follows the same mint and predicate pattern as `Millisecond`. It still has `assertsNonEmptyString` for the public re-check.
 
 ```ts
 declare const nonEmptyStringBrand: unique symbol;

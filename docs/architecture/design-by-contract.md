@@ -4,7 +4,7 @@ Status: Chosen direction, with open modelling choices
 
 This document records an Atomic Engineering pattern. See `docs/architecture/README.md`.
 
-The contract language is the three clauses. Clause names are nouns. Runtime check functions are verbs that name those clauses.
+The contract language is the three clauses. Clause names are nouns. Runtime check functions are verbs that name those clauses. Each check receives the value, a yes-or-no predicate, and a message.
 
 ## 1. Purpose
 
@@ -34,7 +34,7 @@ If a precondition fails, the caller is at fault. The failure is a contract viola
 
 Untrusted input is outside this clause. See validation below.
 
-The runtime check is `checkPrecondition(condition, message)`.
+The runtime check is `checkPrecondition(value, predicate, message)`. The predicate answers yes or no. The clause name chooses `PreconditionViolationError`.
 
 ## 3. Postcondition
 
@@ -48,7 +48,7 @@ Examples of a postcondition:
 
 If a postcondition fails, the callee is at fault. The failure is a contract violation: `PostconditionViolationError`.
 
-The runtime check is `checkPostcondition(condition, message)`.
+The runtime check is `checkPostcondition(value, predicate, message)`. The predicate answers yes or no. The clause name chooses `PostconditionViolationError`.
 
 ## 4. Invariant
 
@@ -64,7 +64,7 @@ Construction establishes an invariant. Later checks confirm that an already esta
 
 If an invariant fails, the type or owner is at fault. The failure is a contract violation: `InvariantViolationError`.
 
-The runtime check is `checkInvariant(condition, message)`.
+The runtime check is `checkInvariant(value, predicate, message)`. The predicate answers yes or no. The clause name chooses `InvariantViolationError`.
 
 ## 5. Contract violation, expected outcome, and infrastructure failure
 
@@ -108,7 +108,7 @@ Compile-time types carry what the type system can express: branded values, absen
 
 Runtime clause checks cover what the type system cannot keep honest on its own: a claimed branded value, a cross-field rule, a returned identity, an aggregate invariant.
 
-Each clause check uses a TypeScript assertion predicate, so a successful check narrows the condition.
+Each clause check receives the value, a yes-or-no predicate, and a message. The checker applies the predicate to the value. A named predicate, such as a branded type’s `is...` function, can be passed directly.
 
 Each contracted export records its clauses. Tests treat those clauses as the contract:
 
@@ -150,11 +150,11 @@ This first delivery stays internal to this product. Publication as a library is 
 - `PreconditionViolationError`
 - `PostconditionViolationError`
 - `InvariantViolationError`
-- `checkPrecondition(condition, message)`
-- `checkPostcondition(condition, message)`
-- `checkInvariant(condition, message)`
+- `checkPrecondition(value, predicate, message)`
+- `checkPostcondition(value, predicate, message)`
+- `checkInvariant(value, predicate, message)`
 
-Branded-type companions live in `packages/branded-types`. `ensures...` returns the branded value and throws `InvariantViolationError` on failure. `asserts...` uses a TypeScript assertion predicate and throws `PreconditionViolationError` on failure. See [branded-types.md](branded-types.md).
+Branded-type companions live in `packages/branded-types`. `ensures...` returns the branded value and throws `InvariantViolationError` on failure. A public function that receives a `Millisecond` re-checks it with `checkPrecondition` and `isMillisecond`. `assertsNonEmptyString` still uses a TypeScript assertion predicate and throws `PreconditionViolationError` on failure. See [branded-types.md](branded-types.md).
 
 ## 11. Open modelling choices
 

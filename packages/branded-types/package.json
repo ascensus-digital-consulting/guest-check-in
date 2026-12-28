@@ -2,7 +2,7 @@
   "name": "@internal/branded-types",
   "version": "0.1.0",
   "private": true,
-  "description": "Branded type primitives: Millisecond and NonEmptyString, with mint, re-check, and validation helpers.",
+  "description": "Branded type primitives: Millisecond and NonEmptyString, with mint and validation helpers.",
   "type": "module",
   "exports": {
     ".": {

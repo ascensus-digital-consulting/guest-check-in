@@ -8,55 +8,79 @@ import {
   PreconditionViolationError,
 } from './index';
 
+function isPositive(value: number): boolean {
+  return value > 0;
+}
+
 describe('checkPrecondition', () => {
-  it('accepts a condition that holds', () => {
+  it('accepts a value that satisfies the predicate', () => {
     expect(() => {
-      checkPrecondition(true, 'caller must supply a valid value');
+      checkPrecondition(1, isPositive, 'caller must supply a valid value');
     }).not.toThrow();
   });
 
   it('throws PreconditionViolationError when the caller breaks the clause', () => {
     expect(() => {
-      checkPrecondition(false, 'caller must supply a valid value');
+      checkPrecondition(0, isPositive, 'caller must supply a valid value');
     }).toThrow(PreconditionViolationError);
+  });
+
+  it('applies the predicate to the supplied value', () => {
+    const seen: number[] = [];
+
+    checkPrecondition(
+      500,
+      (value) => {
+        seen.push(value);
+        return isPositive(value);
+      },
+      'caller must supply a valid value',
+    );
+
+    expect(seen).toEqual([500]);
   });
 });
 
 describe('checkPostcondition', () => {
-  it('accepts a condition that holds', () => {
+  it('accepts a value that satisfies the predicate', () => {
     expect(() => {
-      checkPostcondition(true, 'result must keep the accepted identifier');
+      checkPostcondition(
+        1,
+        isPositive,
+        'result must keep the accepted identifier',
+      );
     }).not.toThrow();
   });
 
   it('throws PostconditionViolationError when the callee breaks the clause', () => {
     expect(() => {
-      checkPostcondition(false, 'result must keep the accepted identifier');
+      checkPostcondition(
+        0,
+        isPositive,
+        'result must keep the accepted identifier',
+      );
     }).toThrow(PostconditionViolationError);
   });
 });
 
 describe('checkInvariant', () => {
-  it('accepts a condition that holds', () => {
+  it('accepts a value that satisfies the predicate', () => {
     expect(() => {
-      checkInvariant(true, 'text must remain non-empty');
+      checkInvariant(
+        'guest',
+        (value) => value.length > 0,
+        'text must remain non-empty',
+      );
     }).not.toThrow();
   });
 
   it('throws InvariantViolationError when the invariant does not hold', () => {
     expect(() => {
-      checkInvariant(false, 'text must remain non-empty');
+      checkInvariant(
+        '',
+        (value) => value.length > 0,
+        'text must remain non-empty',
+      );
     }).toThrow(InvariantViolationError);
-  });
-});
-
-describe('clause narrowing', () => {
-  it('narrows a value after a successful precondition check', () => {
-    const value: string | undefined = 'accepted';
-
-    checkPrecondition(value !== undefined, 'value must already be accepted');
-
-    const length: number = value.length;
-    expect(length).toBe(8);
   });
 });
