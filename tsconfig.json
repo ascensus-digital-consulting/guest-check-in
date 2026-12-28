@@ -26,7 +26,8 @@
       ],
       "@internal/empty": ["./packages/empty/src/index.ts"],
       "@internal/maybe": ["./packages/maybe/src/index.ts"],
-      "@internal/observability": ["./packages/observability/src/index.ts"]
+      "@internal/observability": ["./packages/observability/src/index.ts"],
+      "@internal/result": ["./packages/result/src/index.ts"]
     }
   },
   "include": [

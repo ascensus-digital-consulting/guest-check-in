@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
     '@internal/empty',
     '@internal/maybe',
     '@internal/observability',
+    '@internal/result',
   ],
 };
 

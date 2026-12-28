@@ -20,9 +20,8 @@ Do not invent answers here.
 1. Auth.js, Better Auth, or another library behind an identity adapter?
 2. Should incident decrypt live in a separate staff tool, or in this application with the key supplied per lookup?
 3. Does incident lookup accept one private key, or a versioned key set for ranges that cross a rotation?
-4. What result type sits beside `Maybe<T>` for expected business outcomes?
-5. Is this architecture for the guest kiosk only, or for a wider club platform?
-6. Does a later published Design by Contract library also include `Maybe` and branded types?
+4. Is this architecture for the guest kiosk only, or for a wider club platform?
+5. Does a later published Design by Contract library also include `Maybe` and branded types?
 
 ## Research
 

@@ -12,6 +12,7 @@ See `docs/atomic-product-development.md` for the parent frame.
 | ------------------------------- | ------------------------------------------------ | --------------------------------------------- |
 | Hexagonal architecture          | [hexagonal.md](hexagonal.md)                     | Chosen direction                              |
 | Domain layer and `Maybe<T>`     | [domain.md](domain.md)                           | Chosen direction, internal package recorded   |
+| `Result<T, E>`                  | [result.md](result.md)                           | Chosen direction, internal package recorded   |
 | Empty string                    | [empty.md](empty.md)                             | Chosen direction, internal package recorded   |
 | Anti-corruption layers          | [anti-corruption.md](anti-corruption.md)         | Chosen direction                              |
 | Design by Contract              | [design-by-contract.md](design-by-contract.md)   | Chosen direction, with open modelling choices |

@@ -18,6 +18,7 @@ Candidate cross-project packages, once their patterns are chosen:
 
 - Design by Contract
 - `Maybe`
+- `Result`
 - Branded types
 - `Empty`
 - Structured logging and boundary wrappers
@@ -30,6 +31,8 @@ Guest check-in, waiver rules, and RRGC surfaces stay in this product.
 Design by Contract is an internal package in this repository: `packages/design-by-contract`. It stays unpublished until a later extraction decision.
 
 `Maybe` is an internal package in this repository: `packages/maybe`. It stays unpublished until a later extraction decision.
+
+`Result` is an internal package in this repository: `packages/result`. It stays unpublished until a later extraction decision.
 
 Branded types are an internal package in this repository: `packages/branded-types`. The package contains `Millisecond` and `NonEmptyString`. It stays unpublished until a later extraction decision.
 

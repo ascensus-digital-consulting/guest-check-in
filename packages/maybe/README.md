@@ -108,10 +108,11 @@ wire/DB:  T | null | undefined
 2. Keep expected absence as `None()` or a named result. Throw only for contract violations.
 3. Convert back at persistence or API edges with the helper that matches the boundary encoding.
 
-`Maybe` covers absence of a value. An unknown visitor, expired waiver, or unreadable scan is an expected business outcome and needs a separate result type.
+`Maybe` covers absence of a value. An unknown visitor, expired waiver, or unreadable scan is an expected business outcome and uses `Result`. See `@internal/result`.
 
 ## What this package does not do
 
+- Expected outcomes. Use `Result` for that.
 - Branded types, including non-empty string helpers
 - Persistence-library policy
 - View-model rules

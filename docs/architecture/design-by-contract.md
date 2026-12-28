@@ -78,7 +78,7 @@ These three results stay distinct.
 
 A broken clause throws a clause-specific error: `PreconditionViolationError`, `PostconditionViolationError`, or `InvariantViolationError`. Each inherits from `ContractViolationError` and records the clause and the message. The server boundary catches `ContractViolationError`. Contract violations throw, log, and reach that boundary. See [observability.md](observability.md).
 
-Expected outcomes stay as values: invalid form input, unknown visitor, failed incident decrypt because the key is missing or wrong. The result type beside `Maybe<T>` is still open. See [domain.md](domain.md) and [open-questions.md](open-questions.md).
+Expected outcomes stay as values: invalid form input, unknown visitor, failed incident decrypt because the key is missing or wrong. Those values use `Result<T, E>`. See [result.md](result.md).
 
 Clause checks guard the contract. They do not replace validation.
 
@@ -104,7 +104,7 @@ Messages for contract violations must not echo secrets or sensitive personal dat
 
 ## 8. Relationship to types, documentation, and tests
 
-Compile-time types carry what the type system can express: branded values, absence as `Maybe<T>`, and documented result shapes.
+Compile-time types carry what the type system can express: branded values, absence as `Maybe<T>`, and expected outcomes as `Result<T, E>`.
 
 Runtime clause checks cover what the type system cannot keep honest on its own: a claimed branded value, a cross-field rule, a returned identity, an aggregate invariant.
 
@@ -138,7 +138,7 @@ The package does not own:
 - Validation schemas
 - Framework, persistence, or device code
 
-`Maybe` is a separate internal package: `packages/maybe`. Branded types are a separate internal package: `packages/branded-types`. Whether a later published library includes `Maybe` and branded types is still open.
+`Maybe` is a separate internal package: `packages/maybe`. `Result` is a separate internal package: `packages/result`. Branded types are a separate internal package: `packages/branded-types`. Whether a later published library includes `Maybe` and branded types is still open.
 
 A product applies this pattern by stating its own clauses and expected outcomes. The package supplies the shared meaning of those clauses and the shared failure type.
 

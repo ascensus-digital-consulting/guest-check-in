@@ -26,7 +26,7 @@ The chosen primitive surface is:
 
 `Some` wraps a present value, including `0`, `false`, and `Empty`. `Some` rejects `null` and `undefined`. Absence is `None()`. Call sites may branch on `MaybeKind` or use `matchMaybe`. Combinators are standalone functions so a `Maybe` value remains a serializable object. See [empty.md](empty.md).
 
-`Maybe` means absence of a value. It does not represent expected business outcomes such as an unknown visitor, an expired waiver, or an unreadable scan.
+`Maybe` means absence of a value. Expected business outcomes such as an unknown visitor, an expired waiver, or an unreadable scan use `Result<T, E>`. See [result.md](result.md).
 
 ## 3. Portable package
 
@@ -40,6 +40,7 @@ The package owns the generic absence machinery:
 
 The package does not own:
 
+- `Result` and expected outcomes
 - Branded types, including non-empty string helpers
 - Persistence policy such as skipping a column versus writing `NULL`
 - View-model rules
@@ -50,11 +51,10 @@ The package has no dependency on Design by Contract, branded types, or this prod
 
 ## 4. Open modelling choices
 
-- `Maybe` covers absence. Expected business outcomes, such as an expired waiver or an unreadable scan, still need a named result or domain error. That result type is not yet chosen.
 - Whether UI view models may keep optional fields, or must also use explicit present/absent values, is still open.
 
 ## 5. Primitives
 
 - `Maybe<T>`, implemented in `packages/maybe`
 - Branded domain values and their `ensures...` companions. A branded parameter is re-checked with `checkPrecondition` and that brand’s `is...` predicate. Generic brands live in `packages/branded-types`.
-- Domain result or error type, once chosen
+- `Result<T, E>`, implemented in `packages/result`. Product outcome types stay in the product. See [result.md](result.md).
