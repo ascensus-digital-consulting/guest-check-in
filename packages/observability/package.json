@@ -1,0 +1,17 @@
+{
+  "name": "@internal/observability",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Structured logger: JSON records, debug gate, and denied field names.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src",
+    "README.md"
+  ]
+}

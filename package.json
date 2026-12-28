@@ -19,6 +19,7 @@
     "@internal/design-by-contract": "*",
     "@internal/empty": "*",
     "@internal/maybe": "*",
+    "@internal/observability": "*",
     "@base-ui/react": "^1.10.0",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",

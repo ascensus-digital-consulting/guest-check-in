@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     '@internal/design-by-contract',
     '@internal/empty',
     '@internal/maybe',
+    '@internal/observability',
   ],
 };
 

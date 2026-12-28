@@ -16,7 +16,7 @@ See `docs/atomic-product-development.md` for the parent frame.
 | Anti-corruption layers          | [anti-corruption.md](anti-corruption.md)         | Chosen direction                              |
 | Design by Contract              | [design-by-contract.md](design-by-contract.md)   | Chosen direction, with open modelling choices |
 | Branded types                   | [branded-types.md](branded-types.md)             | Chosen direction, internal package recorded   |
-| Structured logging              | [observability.md](observability.md)             | Chosen direction                              |
+| Structured logging              | [observability.md](observability.md)             | Chosen direction, logger package recorded     |
 | Server boundary exceptions      | [observability.md](observability.md)             | Chosen direction                              |
 | Authentication library          | [identity-and-access.md](identity-and-access.md) | Open                                          |
 | Authentication pipeline         | [identity-and-access.md](identity-and-access.md) | Chosen direction                              |

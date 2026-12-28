@@ -35,6 +35,8 @@ Branded types are an internal package in this repository: `packages/branded-type
 
 `Empty` is an internal package in this repository: `packages/empty`. It stays unpublished until a later extraction decision.
 
+The structured logger is an internal package in this repository: `packages/observability`. It stays unpublished until a later extraction decision. Boundary wrappers stay out of this package until those entries exist.
+
 ## 3. Open questions
 
 - Which packages are published libraries on first extraction, and which remain internal packages
