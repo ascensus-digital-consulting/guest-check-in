@@ -16,12 +16,12 @@ export function isNonEmptyString(value: unknown): boolean {
 }
 
 export function ensuresNonEmptyString(value: unknown): NonEmptyString {
-  checkInvariant(isNonEmptyString(value), NON_EMPTY_STRING_MESSAGE);
+  checkInvariant(value, isNonEmptyString, NON_EMPTY_STRING_MESSAGE);
   return value as NonEmptyString;
 }
 
 export function assertsNonEmptyString(
   value: NonEmptyString,
 ): asserts value is NonEmptyString {
-  checkPrecondition(isNonEmptyString(value), NON_EMPTY_STRING_MESSAGE);
+  checkPrecondition(value, isNonEmptyString, NON_EMPTY_STRING_MESSAGE);
 }
