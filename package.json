@@ -17,6 +17,7 @@
   "dependencies": {
     "@internal/branded-types": "*",
     "@internal/design-by-contract": "*",
+    "@internal/empty": "*",
     "@internal/maybe": "*",
     "@base-ui/react": "^1.10.0",
     "@fontsource-variable/geist": "^5.3.1",

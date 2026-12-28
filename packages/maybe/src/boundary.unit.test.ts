@@ -1,3 +1,4 @@
+import { Empty } from '@internal/empty';
 import { describe, expect, it } from 'vitest';
 import {
   maybeFromNullish,
@@ -15,9 +16,9 @@ describe('maybeFromNullish', () => {
   });
 
   it('keeps empty string, zero, and false as present values', () => {
-    expect(maybeFromNullish('')).toEqual({
+    expect(maybeFromNullish(Empty)).toEqual({
       kind: MaybeKind.Some,
-      value: '',
+      value: Empty,
     });
     expect(maybeFromNullish(0)).toEqual({ kind: MaybeKind.Some, value: 0 });
     expect(maybeFromNullish(false)).toEqual({

@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   transpilePackages: [
     '@internal/branded-types',
     '@internal/design-by-contract',
+    '@internal/empty',
     '@internal/maybe',
   ],
 };

@@ -24,7 +24,7 @@ The chosen primitive surface is:
 - `mapMaybe`, `chainMaybe`, and `matchMaybe`
 - `maybeFromNullish`, `maybeToUndefined`, and `maybeToNull`
 
-`Some` wraps a present value, including `0`, `false`, and `''`. `Some` rejects `null` and `undefined`. Absence is `None()`. Call sites may branch on `MaybeKind` or use `matchMaybe`. Combinators are standalone functions so a `Maybe` value remains a serializable object.
+`Some` wraps a present value, including `0`, `false`, and `Empty`. `Some` rejects `null` and `undefined`. Absence is `None()`. Call sites may branch on `MaybeKind` or use `matchMaybe`. Combinators are standalone functions so a `Maybe` value remains a serializable object. See [empty.md](empty.md).
 
 `Maybe` means absence of a value. It does not represent expected business outcomes such as an unknown visitor, an expired waiver, or an unreadable scan.
 

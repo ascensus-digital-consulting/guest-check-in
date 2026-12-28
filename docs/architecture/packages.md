@@ -19,6 +19,7 @@ Candidate cross-project packages, once their patterns are chosen:
 - Design by Contract
 - `Maybe`
 - Branded types
+- `Empty`
 - Structured logging and boundary wrappers
 - Identity token and pepper rotation
 - PII sealing and opening
@@ -31,6 +32,8 @@ Design by Contract is an internal package in this repository: `packages/design-b
 `Maybe` is an internal package in this repository: `packages/maybe`. It stays unpublished until a later extraction decision.
 
 Branded types are an internal package in this repository: `packages/branded-types`. The package contains `Millisecond` and `NonEmptyString`. It stays unpublished until a later extraction decision.
+
+`Empty` is an internal package in this repository: `packages/empty`. It stays unpublished until a later extraction decision.
 
 ## 3. Open questions
 

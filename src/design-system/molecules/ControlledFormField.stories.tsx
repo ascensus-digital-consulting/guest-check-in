@@ -1,3 +1,4 @@
+import { Empty } from '@internal/empty';
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useForm } from 'react-hook-form';
@@ -20,7 +21,7 @@ function EmailControlledFormField({
   label,
   description,
   optional = false,
-  defaultEmail = '',
+  defaultEmail = Empty,
   invalid = false,
 }: Readonly<EmailControlledFormFieldProps>) {
   const { control, trigger } = useForm<DemoValues>({

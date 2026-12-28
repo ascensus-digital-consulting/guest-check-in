@@ -1,3 +1,4 @@
+import { Empty } from '@internal/empty';
 import { describe, expect, it } from 'vitest';
 import { MaybeKind, None, Some, type Maybe } from './index';
 
@@ -9,7 +10,7 @@ describe('Some', () => {
   it('preserves falsy present values', () => {
     expect(Some(0)).toEqual({ kind: MaybeKind.Some, value: 0 });
     expect(Some(false)).toEqual({ kind: MaybeKind.Some, value: false });
-    expect(Some('')).toEqual({ kind: MaybeKind.Some, value: '' });
+    expect(Some(Empty)).toEqual({ kind: MaybeKind.Some, value: Empty });
   });
 
   it('preserves objects and arrays', () => {

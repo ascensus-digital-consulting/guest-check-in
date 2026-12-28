@@ -46,7 +46,7 @@ const present: Maybe<string> = Some('Ada');
 const absent: Maybe<string> = None();
 ```
 
-- `Some` wraps the value as-is. `Some(0)`, `Some(false)`, `Some('')`, and `Some([])` are present.
+- `Some` wraps the value as-is. `Some(0)`, `Some(false)`, `Some(Empty)`, and `Some([])` are present.
 - `Some` rejects `null` and `undefined`. Absence is `None()`.
 - Prefer `None()` at call sites. Use `None<T>()` when inference needs help.
 
@@ -90,7 +90,7 @@ data: {
 }
 ```
 
-`maybeFromNullish` treats both `null` and `undefined` as absence. It does not trim strings or treat `''` as absence. Empty or whitespace-only text is a branded-type concern, not a `Maybe` concern.
+`maybeFromNullish` treats both `null` and `undefined` as absence. It does not trim strings or treat `Empty` as absence. Empty or whitespace-only text is a branded-type concern, not a `Maybe` concern.
 
 `maybeToUndefined` and `maybeToNull` choose the outbound absence value. An adapter may then treat `undefined` as skip and `null` as clear. That policy belongs at the seam.
 

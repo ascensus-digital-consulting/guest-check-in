@@ -1,3 +1,4 @@
+import { Empty } from '@internal/empty';
 import { describe, expect, it } from 'vitest';
 import {
   checkInvariant,
@@ -77,7 +78,7 @@ describe('checkInvariant', () => {
   it('throws InvariantViolationError when the invariant does not hold', () => {
     expect(() => {
       checkInvariant(
-        '',
+        Empty,
         (value) => value.length > 0,
         'text must remain non-empty',
       );

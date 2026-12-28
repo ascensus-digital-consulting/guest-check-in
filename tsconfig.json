@@ -24,6 +24,7 @@
       "@internal/design-by-contract": [
         "./packages/design-by-contract/src/index.ts"
       ],
+      "@internal/empty": ["./packages/empty/src/index.ts"],
       "@internal/maybe": ["./packages/maybe/src/index.ts"]
     }
   },

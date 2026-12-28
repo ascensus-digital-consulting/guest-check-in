@@ -1,3 +1,4 @@
+import { Empty } from '@internal/empty';
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -31,19 +32,84 @@ type Pair = {
 };
 
 const CONTRAST_PAIRS: Pair[] = [
-  { label: 'foreground on background', kind: 'text', fg: 'foreground', bg: 'background' },
-  { label: 'card-foreground on card', kind: 'text', fg: 'card-foreground', bg: 'card' },
-  { label: 'primary-foreground on primary', kind: 'text', fg: 'primary-foreground', bg: 'primary' },
-  { label: 'secondary-foreground on secondary', kind: 'text', fg: 'secondary-foreground', bg: 'secondary' },
-  { label: 'muted-foreground on background', kind: 'text', fg: 'muted-foreground', bg: 'background' },
-  { label: 'muted-foreground on muted', kind: 'text', fg: 'muted-foreground', bg: 'muted' },
-  { label: 'accent-foreground on accent', kind: 'text', fg: 'accent-foreground', bg: 'accent' },
-  { label: 'destructive text on background', kind: 'text', fg: 'destructive', bg: 'background' },
-  { label: 'destructive-foreground on destructive', kind: 'text', fg: 'destructive-foreground', bg: 'destructive' },
-  { label: 'success-foreground on success', kind: 'text', fg: 'success-foreground', bg: 'success' },
-  { label: 'input border on background', kind: 'non-text', fg: 'input', bg: 'background' },
-  { label: 'focus ring on background', kind: 'non-text', fg: 'ring', bg: 'background' },
-  { label: 'border on background', kind: 'decorative', fg: 'border', bg: 'background' },
+  {
+    label: 'foreground on background',
+    kind: 'text',
+    fg: 'foreground',
+    bg: 'background',
+  },
+  {
+    label: 'card-foreground on card',
+    kind: 'text',
+    fg: 'card-foreground',
+    bg: 'card',
+  },
+  {
+    label: 'primary-foreground on primary',
+    kind: 'text',
+    fg: 'primary-foreground',
+    bg: 'primary',
+  },
+  {
+    label: 'secondary-foreground on secondary',
+    kind: 'text',
+    fg: 'secondary-foreground',
+    bg: 'secondary',
+  },
+  {
+    label: 'muted-foreground on background',
+    kind: 'text',
+    fg: 'muted-foreground',
+    bg: 'background',
+  },
+  {
+    label: 'muted-foreground on muted',
+    kind: 'text',
+    fg: 'muted-foreground',
+    bg: 'muted',
+  },
+  {
+    label: 'accent-foreground on accent',
+    kind: 'text',
+    fg: 'accent-foreground',
+    bg: 'accent',
+  },
+  {
+    label: 'destructive text on background',
+    kind: 'text',
+    fg: 'destructive',
+    bg: 'background',
+  },
+  {
+    label: 'destructive-foreground on destructive',
+    kind: 'text',
+    fg: 'destructive-foreground',
+    bg: 'destructive',
+  },
+  {
+    label: 'success-foreground on success',
+    kind: 'text',
+    fg: 'success-foreground',
+    bg: 'success',
+  },
+  {
+    label: 'input border on background',
+    kind: 'non-text',
+    fg: 'input',
+    bg: 'background',
+  },
+  {
+    label: 'focus ring on background',
+    kind: 'non-text',
+    fg: 'ring',
+    bg: 'background',
+  },
+  {
+    label: 'border on background',
+    kind: 'decorative',
+    fg: 'border',
+    bg: 'background',
+  },
 ];
 
 // Parses "rgb(r, g, b)" or "rgba(r, g, b, a)" from getComputedStyle.
@@ -65,8 +131,34 @@ function contrast(a: number[], b: number[]): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+function requiredContrast(kind: Pair['kind']): number | null {
+  if (kind === 'text') {
+    return 4.5;
+  }
+  if (kind === 'non-text') {
+    return 3;
+  }
+  return null;
+}
+
+function contrastVerdict(
+  ratio: number | null,
+  required: number | null,
+): string {
+  if (ratio === null) {
+    return '…';
+  }
+  if (required === null) {
+    return 'decorative';
+  }
+  if (ratio >= required) {
+    return 'pass';
+  }
+  return 'fail';
+}
+
 // Measures the colours the browser resolves from the tokens, so the table can't drift from tokens.css.
-function ContrastRow({ pair }: { pair: Pair }) {
+function ContrastRow({ pair }: Readonly<{ pair: Pair }>) {
   const sampleRef = React.useRef<HTMLSpanElement>(null);
   const [ratio, setRatio] = React.useState<number | null>(null);
 
@@ -75,13 +167,14 @@ function ContrastRow({ pair }: { pair: Pair }) {
     if (!el) return;
     const style = getComputedStyle(el);
     const background = parseRgb(style.backgroundColor);
-    const foreground = parseRgb(pair.kind === 'text' ? style.color : style.borderTopColor);
+    const foreground = parseRgb(
+      pair.kind === 'text' ? style.color : style.borderTopColor,
+    );
     setRatio(contrast(foreground, background));
   }, [pair]);
 
-  const required = pair.kind === 'text' ? 4.5 : pair.kind === 'non-text' ? 3 : null;
-  const verdict =
-    ratio === null ? '…' : required === null ? 'decorative' : ratio >= required ? 'pass' : 'fail';
+  const required = requiredContrast(pair.kind);
+  const verdict = contrastVerdict(ratio, required);
 
   const sampleStyle: React.CSSProperties =
     pair.kind === 'text'
@@ -99,7 +192,7 @@ function ContrastRow({ pair }: { pair: Pair }) {
           className="inline-flex size-8 items-center justify-center rounded-md text-sm font-medium"
           style={sampleStyle}
         >
-          {pair.kind === 'text' ? 'Aa' : ''}
+          {pair.kind === 'text' ? 'Aa' : Empty}
         </span>
       </td>
       <td className="py-2 pr-4 text-sm">{pair.label}</td>
@@ -136,7 +229,8 @@ function ColourFoundations() {
       <section className="grid gap-3">
         <h2 className="text-lg font-semibold">Contrast</h2>
         <p className="text-sm text-muted-foreground">
-          Measured from the resolved colours. Text needs 4.5:1, controls and focus rings need 3:1.
+          Measured from the resolved colours. Text needs 4.5:1, controls and
+          focus rings need 3:1.
         </p>
         <table className="w-full max-w-3xl border-collapse text-left">
           <thead>

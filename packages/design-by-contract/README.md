@@ -99,9 +99,11 @@ Each clause error inherits from `ContractViolationError` and records:
 - `name`: the specific error class name
 
 ```ts
+import { Empty } from '@internal/empty';
+
 try {
   checkPrecondition(
-    '',
+    Empty,
     (value) => value.length > 0,
     'caller must supply a valid value',
   );

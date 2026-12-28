@@ -1,4 +1,5 @@
 import { InvariantViolationError } from '@internal/design-by-contract';
+import { Empty } from '@internal/empty';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
   ensuresNonEmptyString,
@@ -14,7 +15,7 @@ describe('isNonEmptyString', () => {
   });
 
   it('rejects values that are not non-empty strings', () => {
-    expect(isNonEmptyString('')).toBe(false);
+    expect(isNonEmptyString(Empty)).toBe(false);
     expect(isNonEmptyString(' ')).toBe(false);
     expect(isNonEmptyString('\t\n')).toBe(false);
     expect(isNonEmptyString(500)).toBe(false);
@@ -34,7 +35,7 @@ describe('ensuresNonEmptyString', () => {
 
   it('throws InvariantViolationError when the invariant does not hold', () => {
     expect(() => {
-      ensuresNonEmptyString('');
+      ensuresNonEmptyString(Empty);
     }).toThrow(InvariantViolationError);
 
     expect(() => {

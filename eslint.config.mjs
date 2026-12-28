@@ -81,6 +81,25 @@ const eslintConfig = defineConfig([
     'next-env.d.ts',
   ]),
   ...storybook.configs['flat/recommended'],
+  {
+    files: ['**/*.{ts,tsx,mts}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "Literal[value='']",
+          message:
+            'Use Empty from @internal/empty instead of an empty string literal.',
+        },
+      ],
+    },
+  },
+  {
+    files: ['packages/empty/src/empty.ts'],
+    rules: {
+      'no-restricted-syntax': 'off',
+    },
+  },
 ]);
 
 export default eslintConfig;
