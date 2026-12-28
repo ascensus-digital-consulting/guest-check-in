@@ -15,7 +15,7 @@ const meta = {
   title: 'Adapters/HidAdapter',
   component: HidAdapter,
   args: {
-    completeAfterIdle: ensuresMillisecond(500),
+    completeAfterIdle: ensuresMillisecond(100),
     onComplete: fn(),
   },
   decorators: [

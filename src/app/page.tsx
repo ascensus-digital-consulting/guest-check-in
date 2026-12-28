@@ -5,7 +5,7 @@ import { logger } from '@internal/observability';
 import { HidAdapter } from '@/adapters/hid/HidAdapter';
 import { Container } from '@/design-system/atoms/layout/Container';
 
-const completeAfterIdle = ensuresMillisecond(500);
+const completeAfterIdle = ensuresMillisecond(100);
 
 function logCapturedScan(payload: string) {
   logger.debug({
