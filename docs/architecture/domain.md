@@ -56,5 +56,5 @@ The package has no dependency on Design by Contract, branded types, or this prod
 ## 5. Primitives
 
 - `Maybe<T>`, implemented in `packages/maybe`
-- Branded domain values and their `ensures...` / `asserts...` companions
+- Branded domain values and their `ensures...` / `asserts...` companions. Generic brands live in `packages/branded-types`.
 - Domain result or error type, once chosen

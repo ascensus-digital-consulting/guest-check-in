@@ -1,0 +1,20 @@
+{
+  "name": "@internal/branded-types",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Branded type primitives: Millisecond, with mint, re-check, and validation helpers.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "dependencies": {
+    "@internal/design-by-contract": "*"
+  }
+}

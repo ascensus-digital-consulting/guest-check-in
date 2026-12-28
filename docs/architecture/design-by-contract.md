@@ -138,7 +138,7 @@ The package does not own:
 - Validation schemas
 - Framework, persistence, or device code
 
-`Maybe` is a separate internal package: `packages/maybe`. Branded types remain a companion candidate. Whether a later published library includes `Maybe` and branded types is still open.
+`Maybe` is a separate internal package: `packages/maybe`. Branded types are a separate internal package: `packages/branded-types`. Whether a later published library includes `Maybe` and branded types is still open.
 
 A product applies this pattern by stating its own clauses and expected outcomes. The package supplies the shared meaning of those clauses and the shared failure type.
 
@@ -154,9 +154,8 @@ This first delivery stays internal to this product. Publication as a library is 
 - `checkPostcondition(condition, message)`
 - `checkInvariant(condition, message)`
 
-Branded-type companions that establish an invariant and re-check a claimed invariant remain unwritten until that companion API is chosen.
+Branded-type companions live in `packages/branded-types`. `ensures...` returns the branded value and throws `InvariantViolationError` on failure. `asserts...` uses a TypeScript assertion predicate and throws `PreconditionViolationError` on failure. See [branded-types.md](branded-types.md).
 
 ## 11. Open modelling choices
 
 - Whether a later published Design by Contract library also includes `Maybe` and branded types
-- Branded-type companion API: whether construction returns the branded value, whether a re-check uses a TypeScript assertion predicate, and whether a failed construction check always throws `ContractViolationError`. See [branded-types.md](branded-types.md) and [open-questions.md](open-questions.md).

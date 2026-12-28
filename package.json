@@ -15,6 +15,7 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
+    "@internal/branded-types": "*",
     "@internal/design-by-contract": "*",
     "@internal/maybe": "*",
     "@base-ui/react": "^1.10.0",

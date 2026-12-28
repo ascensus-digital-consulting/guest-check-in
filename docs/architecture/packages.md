@@ -28,7 +28,9 @@ Guest check-in, waiver rules, and RRGC surfaces stay in this product.
 
 Design by Contract is an internal package in this repository: `packages/design-by-contract`. It stays unpublished until a later extraction decision.
 
-`Maybe` is an internal package in this repository: `packages/maybe`. It stays unpublished until a later extraction decision. Branded types remain a separate candidate package.
+`Maybe` is an internal package in this repository: `packages/maybe`. It stays unpublished until a later extraction decision.
+
+Branded types are an internal package in this repository: `packages/branded-types`. The first delivery contains `Millisecond`. It stays unpublished until a later extraction decision.
 
 ## 3. Open questions
 
