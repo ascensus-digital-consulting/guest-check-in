@@ -1,0 +1,23 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './HidAdapter.stories';
+
+<Meta of={Stories} />
+
+# HidAdapter
+
+HID adapter capture host. Device I/O for keyboard-style scanner input. It is not a design-system component.
+
+- **Layer:** adapter
+- **Responsibilities:** capture, idle completion, payload delivery
+- **Semantic responsibility:** Receives keyboard-style text in a visible textarea and raises one completion event after entry goes idle.
+
+## Invariants
+
+- Renders a visible textarea that can receive focus.
+- Requires `completeAfterIdle`, a `Millisecond`.
+- Re-checks `completeAfterIdle` with `checkPrecondition` and `isMillisecond` on entry.
+- Raises `onComplete` with the full field value after `completeAfterIdle` milliseconds with no further change, including newlines.
+- Resets the idle timer on every change.
+- Does not raise `onComplete` for an empty field.
+- Clears the field after a completed capture.
+- Receives the completion handler as a prop.
