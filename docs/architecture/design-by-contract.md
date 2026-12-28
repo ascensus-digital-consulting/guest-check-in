@@ -138,7 +138,7 @@ The package does not own:
 - Validation schemas
 - Framework, persistence, or device code
 
-`Maybe` and branded types remain companion candidates. Whether they join a later published library is still open.
+`Maybe` is a separate internal package: `packages/maybe`. Branded types remain a companion candidate. Whether a later published library includes `Maybe` and branded types is still open.
 
 A product applies this pattern by stating its own clauses and expected outcomes. The package supplies the shared meaning of those clauses and the shared failure type.
 

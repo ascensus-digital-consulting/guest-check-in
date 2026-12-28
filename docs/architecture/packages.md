@@ -17,7 +17,8 @@ Extract a primitive or package when the contract is generic, or when a second pr
 Candidate cross-project packages, once their patterns are chosen:
 
 - Design by Contract
-- `Maybe` and branded types
+- `Maybe`
+- Branded types
 - Structured logging and boundary wrappers
 - Identity token and pepper rotation
 - PII sealing and opening
@@ -26,6 +27,8 @@ Candidate cross-project packages, once their patterns are chosen:
 Guest check-in, waiver rules, and RRGC surfaces stay in this product.
 
 Design by Contract is an internal package in this repository: `packages/design-by-contract`. It stays unpublished until a later extraction decision.
+
+`Maybe` is an internal package in this repository: `packages/maybe`. It stays unpublished until a later extraction decision. Branded types remain a separate candidate package.
 
 ## 3. Open questions
 

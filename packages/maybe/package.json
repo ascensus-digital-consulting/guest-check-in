@@ -1,0 +1,17 @@
+{
+  "name": "@internal/maybe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Maybe primitives: present or absent values, map, chain, match, and nullable boundary conversion.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src",
+    "README.md"
+  ]
+}

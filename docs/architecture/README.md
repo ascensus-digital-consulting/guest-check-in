@@ -11,7 +11,7 @@ See `docs/atomic-product-development.md` for the parent frame.
 | Pattern                         | Document                                         | Status                                        |
 | ------------------------------- | ------------------------------------------------ | --------------------------------------------- |
 | Hexagonal architecture          | [hexagonal.md](hexagonal.md)                     | Chosen direction                              |
-| Domain layer and `Maybe<T>`     | [domain.md](domain.md)                           | Chosen direction, with open modelling choices |
+| Domain layer and `Maybe<T>`     | [domain.md](domain.md)                           | Chosen direction, internal package recorded   |
 | Anti-corruption layers          | [anti-corruption.md](anti-corruption.md)         | Chosen direction                              |
 | Design by Contract              | [design-by-contract.md](design-by-contract.md)   | Chosen direction, with open modelling choices |
 | Branded types                   | [branded-types.md](branded-types.md)             | Chosen direction, companion API still open    |
