@@ -1,10 +1,6 @@
-import {
-  InvariantViolationError,
-  PreconditionViolationError,
-} from '@internal/design-by-contract';
+import { InvariantViolationError } from '@internal/design-by-contract';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
-  assertsNonEmptyString,
   ensuresNonEmptyString,
   isNonEmptyString,
   type NonEmptyString,
@@ -52,24 +48,6 @@ describe('ensuresNonEmptyString', () => {
     expect(() => {
       ensuresNonEmptyString(null);
     }).toThrow(InvariantViolationError);
-  });
-});
-
-describe('assertsNonEmptyString', () => {
-  it('accepts a claimed NonEmptyString that still satisfies the invariant', () => {
-    const value = ensuresNonEmptyString('guest');
-
-    expect(() => {
-      assertsNonEmptyString(value);
-    }).not.toThrow();
-  });
-
-  it('throws PreconditionViolationError when a claimed NonEmptyString breaks the invariant', () => {
-    const forged = '' as NonEmptyString;
-
-    expect(() => {
-      assertsNonEmptyString(forged);
-    }).toThrow(PreconditionViolationError);
   });
 });
 

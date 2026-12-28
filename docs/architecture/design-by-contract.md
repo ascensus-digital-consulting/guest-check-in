@@ -154,7 +154,7 @@ This first delivery stays internal to this product. Publication as a library is 
 - `checkPostcondition(value, predicate, message)`
 - `checkInvariant(value, predicate, message)`
 
-Branded-type companions live in `packages/branded-types`. `ensures...` returns the branded value and throws `InvariantViolationError` on failure. A public function that receives a `Millisecond` re-checks it with `checkPrecondition` and `isMillisecond`. `assertsNonEmptyString` still uses a TypeScript assertion predicate and throws `PreconditionViolationError` on failure. See [branded-types.md](branded-types.md).
+Branded-type companions live in `packages/branded-types`. `ensures...` returns the branded value and throws `InvariantViolationError` on failure. A public function that receives a branded value re-checks it with `checkPrecondition` and that brand’s `is...` predicate. See [branded-types.md](branded-types.md).
 
 ## 11. Open modelling choices
 

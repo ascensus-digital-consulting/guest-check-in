@@ -4,7 +4,6 @@ export {
   type Millisecond,
 } from './millisecond';
 export {
-  assertsNonEmptyString,
   ensuresNonEmptyString,
   isNonEmptyString,
   type NonEmptyString,

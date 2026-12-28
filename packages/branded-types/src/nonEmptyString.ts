@@ -1,7 +1,4 @@
-import {
-  checkInvariant,
-  checkPrecondition,
-} from '@internal/design-by-contract';
+import { checkInvariant } from '@internal/design-by-contract';
 
 declare const nonEmptyStringBrand: unique symbol;
 
@@ -18,10 +15,4 @@ export function isNonEmptyString(value: unknown): boolean {
 export function ensuresNonEmptyString(value: unknown): NonEmptyString {
   checkInvariant(value, isNonEmptyString, NON_EMPTY_STRING_MESSAGE);
   return value as NonEmptyString;
-}
-
-export function assertsNonEmptyString(
-  value: NonEmptyString,
-): asserts value is NonEmptyString {
-  checkPrecondition(value, isNonEmptyString, NON_EMPTY_STRING_MESSAGE);
 }
