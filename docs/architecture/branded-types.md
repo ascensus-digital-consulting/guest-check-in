@@ -23,7 +23,7 @@ Each branded type comes with two companions, plus a non-throwing predicate for u
 Examples of the naming pattern:
 
 - `ensuresGuid`, `assertsGuid`
-- `ensuresNonEmptyString`, `assertsNonEmptyString`
+- `ensuresNonEmptyString`, `assertsNonEmptyString`, `isNonEmptyString`
 - `ensuresMillisecond`, `assertsMillisecond`, `isMillisecond`
 
 `ensures...` belongs at construction and at anti-corruption boundaries, where a raw value becomes a branded value. It accepts `unknown`, checks the invariant, and returns the branded value. A failed `ensures...` throws `InvariantViolationError`.
@@ -54,7 +54,7 @@ Expected validation failures, such as a guest typing an empty name, stay as valu
 
 Branded types are an internal package in this repository: `packages/branded-types`. See [packages.md](packages.md).
 
-The first delivery contains `Millisecond` only. Further generic brands follow the same shape. Product-specific brands stay in the product.
+The package contains `Millisecond` and `NonEmptyString`. Further generic brands follow the same shape. Product-specific brands stay in the product.
 
 The package depends on Design by Contract. It stays unpublished until a later extraction decision.
 
@@ -62,8 +62,8 @@ The package depends on Design by Contract. It stays unpublished until a later ex
 
 - Brand convention: a unique-symbol intersection with the underlying primitive
 - `Millisecond`, `ensuresMillisecond`, `assertsMillisecond`, `isMillisecond`
+- `NonEmptyString`, `ensuresNonEmptyString`, `assertsNonEmptyString`, `isNonEmptyString`
 - `Guid`, `ensuresGuid`, `assertsGuid`, once written
-- `NonEmptyString`, `ensuresNonEmptyString`, `assertsNonEmptyString`, once written
 
 ## 7. Open modelling choices
 
