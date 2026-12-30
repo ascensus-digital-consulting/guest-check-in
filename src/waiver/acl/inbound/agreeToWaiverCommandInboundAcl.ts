@@ -7,7 +7,7 @@ import {
   isPhoneNumber,
 } from '@internal/branded-types';
 import { Err, Ok, type Result } from '@internal/result';
-import type { AgreeToWaiverCommandDomainInput } from './AgreeToWaiverCommandDomainInput';
+import type { AgreeToWaiverCommandDomainInput } from '../../domain/AgreeToWaiverCommandDomainInput';
 import type { AgreeToWaiverCommandInboundAclFailure } from './AgreeToWaiverCommandInboundAclFailure';
 import type { AgreeToWaiverCommandPayload } from './AgreeToWaiverCommandPayload';
 
