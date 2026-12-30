@@ -1,23 +1,23 @@
 import { put } from '@vercel/blob';
-import type { WaiverAgreement } from '../domain/WaiverAgreement';
+import type { AgreeToWaiverCommandDrivenRecord } from '../port/AgreeToWaiverCommandDrivenPort';
 
 const RECORD_DIRECTORY = 'waiver-agreements';
 
-function recordFileName(agreement: WaiverAgreement): string {
-  const agreedAt = agreement.agreedAt.toISOString().replaceAll(':', '-');
+function recordFileName(record: AgreeToWaiverCommandDrivenRecord): string {
+  const agreedAt = record.agreedAt.toISOString().replaceAll(':', '-');
   return `${agreedAt}-${crypto.randomUUID()}.json`;
 }
 
-function recordBody(agreement: WaiverAgreement): string {
-  return `${JSON.stringify(agreement, null, 2)}\n`;
+function recordBody(record: AgreeToWaiverCommandDrivenRecord): string {
+  return `${JSON.stringify(record, null, 2)}\n`;
 }
 
 export async function agreeToWaiverCommandDrivenAdapter(
-  agreement: WaiverAgreement,
+  record: AgreeToWaiverCommandDrivenRecord,
 ): Promise<void> {
-  const pathname = `${RECORD_DIRECTORY}/${recordFileName(agreement)}`;
+  const pathname = `${RECORD_DIRECTORY}/${recordFileName(record)}`;
 
-  await put(pathname, recordBody(agreement), {
+  await put(pathname, recordBody(record), {
     access: 'private',
     addRandomSuffix: false,
     contentType: 'application/json',

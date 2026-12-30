@@ -2,7 +2,7 @@ import { Empty } from '@internal/empty';
 import { ResultKind } from '@internal/result';
 import { describe, expect, it } from 'vitest';
 import { agreeToWaiverCommandInboundAcl } from './agreeToWaiverCommandInboundAcl';
-import type { AgreeToWaiverCommandPayload } from './AgreeToWaiverCommandPayload';
+import type { AgreeToWaiverCommandPayload } from './types/AgreeToWaiverCommandPayload';
 
 const validPayload: AgreeToWaiverCommandPayload = {
   firstName: 'Ada',

@@ -1,21 +1,14 @@
-import {
-  ensuresNonEmptyString,
-  isNonEmptyString,
-} from '@internal/branded-types';
+import { isNonEmptyString } from '@internal/branded-types';
 import {
   checkPostcondition,
   checkPrecondition,
 } from '@internal/design-by-contract';
 import type { Clock } from '@internal/clock';
-import type { AgreeToWaiverCommandDomainInput } from './AgreeToWaiverCommandDomainInput';
-import type { WaiverAgreement } from './WaiverAgreement';
+import type { AgreeToWaiverCommandDomainInput } from './types/AgreeToWaiverCommandDomainInput';
+import type { WaiverAgreement } from './types/WaiverAgreement';
 
 function isAccepted(value: boolean): boolean {
   return value === true;
-}
-
-function fullName(firstName: string, lastName: string): string {
-  return `${firstName} ${lastName}`;
 }
 
 /**
@@ -26,7 +19,8 @@ function fullName(firstName: string, lastName: string): string {
  * - accepted is already true
  *
  * Postconditions:
- * - name is firstName and lastName joined with a space
+ * - firstName matches the input
+ * - lastName matches the input
  * - waiver matches the input
  * - agreedAt is the Date returned by clock.now()
  */
@@ -56,18 +50,23 @@ export function agreeToWaiverCommandDomainOperation(
   );
 
   const agreedAt = clock.now();
-  const name = ensuresNonEmptyString(fullName(input.firstName, input.lastName));
 
   const agreement: WaiverAgreement = {
-    name,
+    firstName: input.firstName,
+    lastName: input.lastName,
     waiver: input.waiver,
     agreedAt,
   };
 
   checkPostcondition(
-    agreement.name,
-    (name) => name === fullName(input.firstName, input.lastName),
-    'agreement name must be the supplied first and last name',
+    agreement.firstName,
+    (firstName) => firstName === input.firstName,
+    'agreement firstName must match the input',
+  );
+  checkPostcondition(
+    agreement.lastName,
+    (lastName) => lastName === input.lastName,
+    'agreement lastName must match the input',
   );
   checkPostcondition(
     agreement.waiver,

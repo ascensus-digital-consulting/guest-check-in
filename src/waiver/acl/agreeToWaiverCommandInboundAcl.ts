@@ -3,9 +3,9 @@ import {
   isNonEmptyString,
 } from '@internal/branded-types';
 import { Err, Ok, type Result } from '@internal/result';
-import type { AgreeToWaiverCommandDomainInput } from '../../domain/AgreeToWaiverCommandDomainInput';
-import type { AgreeToWaiverCommandInboundAclFailure } from './AgreeToWaiverCommandInboundAclFailure';
-import type { AgreeToWaiverCommandPayload } from './AgreeToWaiverCommandPayload';
+import type { AgreeToWaiverCommandDomainInput } from '../domain/types/AgreeToWaiverCommandDomainInput';
+import type { AgreeToWaiverCommandInboundAclFailure } from './types/AgreeToWaiverCommandInboundAclFailure';
+import type { AgreeToWaiverCommandPayload } from './types/AgreeToWaiverCommandPayload';
 
 export function agreeToWaiverCommandInboundAcl(
   payload: AgreeToWaiverCommandPayload,

@@ -6,7 +6,7 @@ import { PreconditionViolationError } from '@internal/design-by-contract';
 import { Empty } from '@internal/empty';
 import { describe, expect, it } from 'vitest';
 import type { Clock } from '@internal/clock';
-import type { AgreeToWaiverCommandDomainInput } from './AgreeToWaiverCommandDomainInput';
+import type { AgreeToWaiverCommandDomainInput } from './types/AgreeToWaiverCommandDomainInput';
 import { agreeToWaiverCommandDomainOperation } from './agreeToWaiverCommandDomainOperation';
 
 const agreedAt = new Date('2026-12-30T18:54:00.000Z');
@@ -23,11 +23,12 @@ const validInput: AgreeToWaiverCommandDomainInput = {
 };
 
 describe('agreeToWaiverCommandDomainOperation', () => {
-  it('records an agreement with the combined name and clock instant', () => {
+  it('records an agreement with the supplied names and clock instant', () => {
     const agreement = agreeToWaiverCommandDomainOperation(validInput, clock);
 
     expect(agreement).toEqual({
-      name: 'Ada Lovelace',
+      firstName: 'Ada',
+      lastName: 'Lovelace',
       waiver: 'Club waiver text',
       agreedAt,
     });

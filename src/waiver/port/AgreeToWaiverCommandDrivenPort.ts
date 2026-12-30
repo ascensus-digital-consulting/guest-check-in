@@ -1,5 +1,9 @@
-import type { WaiverAgreement } from '../domain/WaiverAgreement';
+export type AgreeToWaiverCommandDrivenRecord = {
+  name: string;
+  waiver: string;
+  agreedAt: Date;
+};
 
 export type AgreeToWaiverCommandDrivenPort = (
-  agreement: WaiverAgreement,
+  record: AgreeToWaiverCommandDrivenRecord,
 ) => Promise<void>;
