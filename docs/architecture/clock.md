@@ -6,7 +6,7 @@ This document records an Atomic Engineering pattern. See `docs/architecture/READ
 
 ## 1. Purpose
 
-Keep system time behind a driven port. Domain input that needs an authoritative timestamp receives that instant from the application. Guest forms and other driving adapters do not supply it.
+Keep system time behind a driven port. A domain agreement that needs an authoritative timestamp receives that instant from the application. Guest forms and other driving adapters do not supply it. Inbound anti-corruption does not stamp time onto domain input.
 
 Reading the clock is I/O. The application depends on the clock port. A thin adapter performs the read. See [hexagonal.md](hexagonal.md) and [application-pipeline.md](application-pipeline.md).
 
@@ -28,15 +28,11 @@ export type Clock = {
 
 The adapter stays thin. It reads the clock and stops there.
 
-## 4. Inbound translation
+## 4. Domain time
 
-When inbound anti-corruption produces a domain shape that includes a timestamp, it receives `Clock` and calls `now()`. The driving adapter still supplies only the I/O payload, such as form fields.
+Inbound anti-corruption translates the driving payload only. It does not receive `Clock`, and domain input does not include a timestamp.
 
-Composition binds the clock before the command runs. The generic orchestrator still calls inbound anti-corruption with the adapter payload only:
-
-```ts
-inboundAcl: (payload) => agreeToWaiverCommandInboundAcl(payload, clock);
-```
+The agreement instant is domain work. The domain may use that instant. The domain does not perform clock I/O. Application orchestration reads `Clock` and supplies the instant when the domain records the agreement.
 
 The first consumer is the waiver agreement command. The clock port lives with that slice until a second slice needs the same contract. See [application-pipeline.md](application-pipeline.md).
 
@@ -49,6 +45,7 @@ The first consumer is the waiver agreement command. The clock port lives with th
 
 ## 6. Out of scope for this record
 
+- Supplying the agreement instant to the waiver domain operation
 - Binding `SystemClockAdapter` at the waiver command composition root
 - Structured logger timestamps
 - Extraction of `Clock` into a reusable package

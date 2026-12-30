@@ -1,5 +1,6 @@
 export type AgreeToWaiverCommandInboundAclFailure =
-  | 'invalidName'
+  | 'invalidFirstName'
+  | 'invalidLastName'
   | 'invalidEmail'
   | 'invalidPhoneNumber'
   | 'invalidWaiver';

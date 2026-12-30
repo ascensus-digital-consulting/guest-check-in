@@ -5,10 +5,10 @@ import type {
 } from '@internal/branded-types';
 
 export type AgreeToWaiverCommandDomainInput = {
-  name: NonEmptyString;
+  firstName: NonEmptyString;
+  lastName: NonEmptyString;
   email: Email;
   phoneNumber: PhoneNumber;
   waiver: NonEmptyString;
-  timeStamp: Date;
   accepted: boolean;
 };

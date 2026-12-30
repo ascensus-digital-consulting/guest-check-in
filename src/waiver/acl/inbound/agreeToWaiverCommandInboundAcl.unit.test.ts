@@ -1,15 +1,8 @@
 import { Empty } from '@internal/empty';
 import { ResultKind } from '@internal/result';
 import { describe, expect, it } from 'vitest';
-import type { Clock } from '../../port/Clock';
 import { agreeToWaiverCommandInboundAcl } from './agreeToWaiverCommandInboundAcl';
 import type { AgreeToWaiverCommandPayload } from './AgreeToWaiverCommandPayload';
-
-const timeStamp = new Date('2026-12-30T15:53:00.000Z');
-
-const clock: Clock = {
-  now: () => timeStamp,
-};
 
 const validPayload: AgreeToWaiverCommandPayload = {
   firstName: 'Ada',
@@ -22,7 +15,7 @@ const validPayload: AgreeToWaiverCommandPayload = {
 
 describe('agreeToWaiverCommandInboundAcl', () => {
   it('translates a valid payload into domain input', () => {
-    const result = agreeToWaiverCommandInboundAcl(validPayload, clock);
+    const result = agreeToWaiverCommandInboundAcl(validPayload);
 
     expect(result.kind).toBe(ResultKind.Ok);
     if (result.kind !== ResultKind.Ok) {
@@ -30,29 +23,38 @@ describe('agreeToWaiverCommandInboundAcl', () => {
     }
 
     expect(result.value).toEqual({
-      name: 'Ada Lovelace',
+      firstName: 'Ada',
+      lastName: 'Lovelace',
       email: 'ada@example.com',
       phoneNumber: '(555) 010-1234',
       waiver: 'Club waiver text',
-      timeStamp,
       accepted: true,
     });
   });
 
-  it('returns invalidName when the combined name is empty', () => {
-    const result = agreeToWaiverCommandInboundAcl(
-      { ...validPayload, firstName: ' ', lastName: Empty },
-      clock,
-    );
+  it('returns invalidFirstName when the first name is empty', () => {
+    const result = agreeToWaiverCommandInboundAcl({
+      ...validPayload,
+      firstName: ' ',
+    });
 
-    expect(result).toEqual({ kind: ResultKind.Err, error: 'invalidName' });
+    expect(result).toEqual({ kind: ResultKind.Err, error: 'invalidFirstName' });
+  });
+
+  it('returns invalidLastName when the last name is empty', () => {
+    const result = agreeToWaiverCommandInboundAcl({
+      ...validPayload,
+      lastName: Empty,
+    });
+
+    expect(result).toEqual({ kind: ResultKind.Err, error: 'invalidLastName' });
   });
 
   it('returns invalidEmail when the email is not an address', () => {
-    const result = agreeToWaiverCommandInboundAcl(
-      { ...validPayload, email: 'not-an-email' },
-      clock,
-    );
+    const result = agreeToWaiverCommandInboundAcl({
+      ...validPayload,
+      email: 'not-an-email',
+    });
 
     expect(result).toEqual({ kind: ResultKind.Err, error: 'invalidEmail' });
   });

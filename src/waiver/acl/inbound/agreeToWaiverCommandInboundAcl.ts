@@ -6,28 +6,26 @@ import {
   isNonEmptyString,
   isPhoneNumber,
 } from '@internal/branded-types';
-import { checkPrecondition } from '@internal/design-by-contract';
 import { Err, Ok, type Result } from '@internal/result';
-import type { Clock } from '../../port/Clock';
 import type { AgreeToWaiverCommandDomainInput } from './AgreeToWaiverCommandDomainInput';
 import type { AgreeToWaiverCommandInboundAclFailure } from './AgreeToWaiverCommandInboundAclFailure';
 import type { AgreeToWaiverCommandPayload } from './AgreeToWaiverCommandPayload';
 
 export function agreeToWaiverCommandInboundAcl(
   payload: AgreeToWaiverCommandPayload,
-  clock: Clock,
 ): Result<
   AgreeToWaiverCommandDomainInput,
   AgreeToWaiverCommandInboundAclFailure
 > {
-  const timeStamp = clock.now();
+  const firstName = payload.firstName.trim();
+  const lastName = payload.lastName.trim();
 
-  checkPrecondition(timeStamp, isValidDate, 'clock must return a valid Date');
+  if (!isNonEmptyString(firstName)) {
+    return Err('invalidFirstName');
+  }
 
-  const name = `${payload.firstName.trim()} ${payload.lastName.trim()}`.trim();
-
-  if (!isNonEmptyString(name)) {
-    return Err('invalidName');
+  if (!isNonEmptyString(lastName)) {
+    return Err('invalidLastName');
   }
 
   if (!isEmail(payload.email)) {
@@ -43,15 +41,11 @@ export function agreeToWaiverCommandInboundAcl(
   }
 
   return Ok({
-    name: ensuresNonEmptyString(name),
+    firstName: ensuresNonEmptyString(firstName),
+    lastName: ensuresNonEmptyString(lastName),
     email: ensuresEmail(payload.email),
     phoneNumber: ensuresPhoneNumber(payload.phoneNumber),
     waiver: ensuresNonEmptyString(payload.waiver),
-    timeStamp,
     accepted: payload.accepted,
   });
-}
-
-function isValidDate(value: unknown): value is Date {
-  return value instanceof Date && !Number.isNaN(value.getTime());
 }
