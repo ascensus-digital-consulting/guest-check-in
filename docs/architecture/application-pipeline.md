@@ -20,6 +20,8 @@ The application is broader than the domain. The application includes the anti-co
 | ------------------------------ | ------------------------------------------------------------------------ |
 | Driving adapter                | Provide concrete input in the shape the I/O mechanism actually delivers. |
 | Driving port                   | Abstract that driving I/O so the application depends on a contract.      |
+| Command handler                | Bind a command’s collaborators and hand the accepted payload inward.     |
+| Orchestrator                   | Sequence inbound ACL, domain, outbound ACL, and the driven write.        |
 | Inbound anti-corruption layer  | Translate concrete input into a domain shape.                            |
 | Domain                         | Perform domain operations on domain shapes and return domain shapes.     |
 | Outbound anti-corruption layer | Translate a domain shape into the shape required by the driven adapter.  |
@@ -39,16 +41,31 @@ A view model is the payload of a UI port. The port is the contract. The view mod
 ```
 Thin driving adapter
   → driving port
-    → inbound anti-corruption layer
-      → domain
-        → outbound anti-corruption layer
-          → driven port
-            → thin driven adapter
+    → command handler
+      → orchestrator
+        → inbound anti-corruption layer
+          → domain
+            → outbound anti-corruption layer
+              → driven port
+                → thin driven adapter
 ```
 
 Inbound translation may accept a valid domain shape or return a named expected outcome, such as an unreadable scan. That acceptance or rejection is part of producing a domain result. See [result.md](result.md).
 
-The domain returns domain-shaped output. Application orchestration then hands that output to the outbound anti-corruption layer. The domain does not call adapters.
+The domain returns domain-shaped output. The orchestrator then hands that output to the outbound anti-corruption layer. The domain does not call adapters.
+
+The generic orchestrator is the command sequencer. Its signature is the inner command pipeline:
+
+```
+payload
+  → inboundAcl
+    → domainOperator
+      → outboundAcl
+        → drivenAdapter
+          → status
+```
+
+A command handler binds that command’s collaborators, including `Clock` and the driven port, and calls the orchestrator. The driving adapter stays thin: it accepts I/O, then calls the command port.
 
 ## 4. UI
 
@@ -100,12 +117,14 @@ A command starts from UI-shaped input, usually a CTA. The Zod schema is the trus
 CTA
   → driving adapter
     → command port
-      → inbound anti-corruption
-        → domain shape
-          → domain operations
-            → outbound anti-corruption, one or more
-              → driven ports
-                → thin driven adapters
+      → command handler
+        → orchestrator
+          → inbound anti-corruption
+            → domain shape
+              → domain operations
+                → outbound anti-corruption, one or more
+                  → driven ports
+                    → thin driven adapters
 ```
 
 A command returns an outcome the journey needs in order to decide what happens next: success, or a named expected failure. That outcome is not a view model.
@@ -135,30 +154,35 @@ Every surface load, including the load after a CTA, uses the same query path. Th
 
 ## 6. Project structure
 
-Product work is organised as slices. The top of `src` names guest check-in processes. Inside each slice, the same four folders appear, named for the same four roles.
+Product work is organised as slices. The top of `src` names guest check-in processes. Inside each slice, the same folders appear, named for the same roles.
 
-| Folder     | Role                                           |
-| ---------- | ---------------------------------------------- |
-| `adapter/` | Thin I/O                                       |
-| `port/`    | Abstraction of that I/O                        |
-| `acl/`     | Translation between I/O shape and domain shape |
-| `domain/`  | Domain types and domain operations             |
+| Folder     | Role                                                     |
+| ---------- | -------------------------------------------------------- |
+| `adapter/` | Thin I/O                                                 |
+| `port/`    | Abstraction of that I/O                                  |
+| `acl/`     | Translation between I/O shape and domain shape           |
+| `domain/`  | Domain types and domain operations                       |
+| `handler/` | Bind a command’s collaborators and call the orchestrator |
 
 A slice adds files only for the roles it uses. The folder names stay the same. A query use case and a command use case may live in the same slice.
 
 ```
 src/
+  orchestrator/
   <slice>/
     adapter/
     port/
     acl/
     domain/
+    handler/
   design-system/
     foundations/
     atoms/
     molecules/
   app/
 ```
+
+`src/orchestrator/` holds the generic command sequencer. A slice `handler/` binds that slice’s command collaborators and calls the orchestrator.
 
 `app/` is the composition root. It constructs thin adapters, binds them to ports, issues queries and commands, and starts the journey.
 
@@ -168,7 +192,7 @@ A domain type or translator moves to a shared place only when a second slice nee
 
 ## 7. Future project template
 
-One goal coming out of this project is an opinionated project template, probably an npm package. That template would set up a new project and the guardrails needed to follow these architectural principles: slice structure, thin adapters, ports, anti-corruption layers, domain boundaries, view models, and CQRS query and command handling.
+One goal coming out of this project is an opinionated project template, probably an npm package. That template would set up a new project and the guardrails needed to follow these architectural principles: slice structure, thin adapters, ports, anti-corruption layers, domain boundaries, view models, the generic orchestrator, and CQRS query and command handling.
 
 The template is a later extraction. This product first records the pattern and proves it in the kiosk. Publication, package name, and the exact generator surface remain later decisions. See [packages.md](packages.md).
 
