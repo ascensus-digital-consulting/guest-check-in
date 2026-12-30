@@ -35,7 +35,7 @@ Design by Contract is an internal package in this repository: `packages/design-b
 
 `Result` is an internal package in this repository: `packages/result`. It stays unpublished until a later extraction decision.
 
-Branded types are an internal package in this repository: `packages/branded-types`. The package contains `Millisecond` and `NonEmptyString`. It stays unpublished until a later extraction decision.
+Branded types are an internal package in this repository: `packages/branded-types`. The package contains `Email`, `Millisecond`, `NonEmptyString`, and `PhoneNumber`. It stays unpublished until a later extraction decision.
 
 `Empty` is an internal package in this repository: `packages/empty`. It stays unpublished until a later extraction decision.
 

@@ -6,9 +6,9 @@ This document records an Atomic Engineering pattern. See `docs/architecture/READ
 
 ## 1. Purpose
 
-Use branded types so domain and application values carry their meaning in the type system. A `Guid` is not interchangeable with an arbitrary string. A `NonEmptyString` is not interchangeable with a possibly empty string. A `Millisecond` is not interchangeable with an arbitrary number.
+Use branded types so domain and application values carry their meaning in the type system. A `Guid` is not interchangeable with an arbitrary string. An `Email` is not interchangeable with an arbitrary string. A `NonEmptyString` is not interchangeable with a possibly empty string. A `Millisecond` is not interchangeable with an arbitrary number. A `PhoneNumber` is not interchangeable with an arbitrary string.
 
-Examples named so far: `Guid`, `NonEmptyString`, `Millisecond`. Further branded types follow the mint and predicate shape.
+Examples named so far: `Guid`, `Email`, `NonEmptyString`, `Millisecond`, `PhoneNumber`. Further branded types follow the mint and predicate shape.
 
 ## 2. Companion functions
 
@@ -22,8 +22,10 @@ Each branded type comes with a mint and a non-throwing predicate for untrusted i
 Examples of the naming pattern:
 
 - `ensuresGuid`, `isGuid`
+- `ensuresEmail`, `isEmail`
 - `ensuresNonEmptyString`, `isNonEmptyString`
 - `ensuresMillisecond`, `isMillisecond`
+- `ensuresPhoneNumber`, `isPhoneNumber`
 
 `ensures...` belongs at construction and at anti-corruption boundaries, where a raw value becomes a branded value. It accepts `unknown`, checks the invariant, and returns the branded value. A failed `ensures...` throws `InvariantViolationError`.
 
@@ -64,15 +66,17 @@ Expected validation failures, such as a guest typing an empty name, stay as valu
 
 Branded types are an internal package in this repository: `packages/branded-types`. See [packages.md](packages.md).
 
-The package contains `Millisecond` and `NonEmptyString`. Further generic brands follow the mint and predicate shape. Product-specific brands stay in the product.
+The package contains `Email`, `Millisecond`, `NonEmptyString`, and `PhoneNumber`. Further generic brands follow the mint and predicate shape. Product-specific brands stay in the product.
 
-The package depends on Design by Contract. It stays unpublished until a later extraction decision.
+The package depends on Design by Contract and Empty. It stays unpublished until a later extraction decision.
 
 ## 6. Primitives
 
 - Brand convention: a unique-symbol intersection with the underlying primitive
+- `Email`, `ensuresEmail`, `isEmail`
 - `Millisecond`, `ensuresMillisecond`, `isMillisecond`
 - `NonEmptyString`, `ensuresNonEmptyString`, `isNonEmptyString`
+- `PhoneNumber`, `ensuresPhoneNumber`, `isPhoneNumber`
 - `Guid`, `ensuresGuid`, once written
 
 ## 7. Open modelling choices

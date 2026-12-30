@@ -2,23 +2,31 @@
 
 Usage guide for `@internal/branded-types`. The pattern record is `docs/architecture/branded-types.md`.
 
-A branded type carries one invariant in the type system. This package contains `Millisecond` and `NonEmptyString`.
+A branded type carries one invariant in the type system. This package contains `Email`, `Millisecond`, `NonEmptyString`, and `PhoneNumber`.
 
-| Brand            | Invariant                                               |
-| ---------------- | ------------------------------------------------------- |
-| `Millisecond`    | Positive integer                                        |
-| `NonEmptyString` | String that still has content after trimming whitespace |
+| Brand            | Invariant                                                                |
+| ---------------- | ------------------------------------------------------------------------ |
+| `Email`          | Non-empty address containing `@`, trimmed                                |
+| `Millisecond`    | Positive integer                                                         |
+| `NonEmptyString` | String that still has content after trimming whitespace                  |
+| `PhoneNumber`    | 10-digit US number, optionally prefixed with country code 1, formatted   |
 
 ## Import
 
 ```ts
 import {
+  ensuresEmail,
   ensuresMillisecond,
   ensuresNonEmptyString,
+  ensuresPhoneNumber,
+  isEmail,
   isMillisecond,
   isNonEmptyString,
+  isPhoneNumber,
+  type Email,
   type Millisecond,
   type NonEmptyString,
+  type PhoneNumber,
 } from '@internal/branded-types';
 ```
 
@@ -62,5 +70,7 @@ npm test
 
 Unit tests sit beside the code:
 
+- `email.unit.test.ts`
 - `millisecond.unit.test.ts`
 - `nonEmptyString.unit.test.ts`
+- `phoneNumber.unit.test.ts`

@@ -1,3 +1,4 @@
+export { ensuresEmail, isEmail, type Email } from './email';
 export {
   ensuresMillisecond,
   isMillisecond,
@@ -8,3 +9,8 @@ export {
   isNonEmptyString,
   type NonEmptyString,
 } from './nonEmptyString';
+export {
+  ensuresPhoneNumber,
+  isPhoneNumber,
+  type PhoneNumber,
+} from './phoneNumber';

@@ -1,6 +1,10 @@
 import { InvariantViolationError } from '@internal/design-by-contract';
-import { describe, expect, it } from 'vitest';
-import { ensuresPhoneNumber, isPhoneNumber } from './PhoneNumber';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import {
+  ensuresPhoneNumber,
+  isPhoneNumber,
+  type PhoneNumber,
+} from './index';
 
 describe('isPhoneNumber', () => {
   it('accepts a 10-digit US number in common formats', () => {
@@ -27,9 +31,12 @@ describe('isPhoneNumber', () => {
 
 describe('ensuresPhoneNumber', () => {
   it('returns a branded US phone number in (123) 456-7890 form', () => {
-    expect(ensuresPhoneNumber('5550101234')).toBe('(555) 010-1234');
+    const value = ensuresPhoneNumber('5550101234');
+
+    expect(value).toBe('(555) 010-1234');
     expect(ensuresPhoneNumber('+1 (555) 010-1234')).toBe('(555) 010-1234');
     expect(ensuresPhoneNumber('1-555-010-1234')).toBe('(555) 010-1234');
+    expectTypeOf(value).toEqualTypeOf<PhoneNumber>();
   });
 
   it('throws InvariantViolationError when the invariant does not hold', () => {
@@ -40,5 +47,16 @@ describe('ensuresPhoneNumber', () => {
     expect(() => {
       ensuresPhoneNumber('25550101234');
     }).toThrow(InvariantViolationError);
+  });
+});
+
+describe('PhoneNumber assignability', () => {
+  it('is a string, and a raw string is not a PhoneNumber', () => {
+    const value = ensuresPhoneNumber('5550101234');
+    const asString: string = value;
+
+    expect(asString).toBe('(555) 010-1234');
+    expectTypeOf<PhoneNumber>().toMatchTypeOf<string>();
+    expectTypeOf<string>().not.toMatchTypeOf<PhoneNumber>();
   });
 });

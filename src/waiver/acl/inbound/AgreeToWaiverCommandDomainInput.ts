@@ -1,6 +1,8 @@
-import type { NonEmptyString } from '@internal/branded-types';
-import type { Email } from '../../../branded-types/Email';
-import type { PhoneNumber } from '../../../branded-types/PhoneNumber';
+import type {
+  Email,
+  NonEmptyString,
+  PhoneNumber,
+} from '@internal/branded-types';
 
 export type AgreeToWaiverCommandDomainInput = {
   name: NonEmptyString;

@@ -1,14 +1,13 @@
 import {
+  ensuresEmail,
   ensuresNonEmptyString,
+  ensuresPhoneNumber,
+  isEmail,
   isNonEmptyString,
+  isPhoneNumber,
 } from '@internal/branded-types';
 import { checkPrecondition } from '@internal/design-by-contract';
 import { Err, Ok, type Result } from '@internal/result';
-import { ensuresEmail, isEmail } from '../../../branded-types/Email';
-import {
-  ensuresPhoneNumber,
-  isPhoneNumber,
-} from '../../../branded-types/PhoneNumber';
 import type { Clock } from '../../port/Clock';
 import type { AgreeToWaiverCommandDomainInput } from './AgreeToWaiverCommandDomainInput';
 import type { AgreeToWaiverCommandInboundAclFailure } from './AgreeToWaiverCommandInboundAclFailure';

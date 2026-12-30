@@ -2,7 +2,7 @@
   "name": "@internal/branded-types",
   "version": "0.1.0",
   "private": true,
-  "description": "Branded type primitives: Millisecond and NonEmptyString, with mint and validation helpers.",
+  "description": "Branded type primitives: Email, Millisecond, NonEmptyString, and PhoneNumber, with mint and validation helpers.",
   "type": "module",
   "exports": {
     ".": {
@@ -15,6 +15,7 @@
     "README.md"
   ],
   "dependencies": {
-    "@internal/design-by-contract": "*"
+    "@internal/design-by-contract": "*",
+    "@internal/empty": "*"
   }
 }
