@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@internal/branded-types": "*",
+    "@internal/clock": "*",
     "@internal/design-by-contract": "*",
     "@internal/empty": "*",
     "@internal/maybe": "*",

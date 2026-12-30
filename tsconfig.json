@@ -21,6 +21,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@internal/branded-types": ["./packages/branded-types/src/index.ts"],
+      "@internal/clock": ["./packages/clock/src/index.ts"],
       "@internal/design-by-contract": [
         "./packages/design-by-contract/src/index.ts"
       ],
