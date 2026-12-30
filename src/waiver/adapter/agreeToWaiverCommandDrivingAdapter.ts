@@ -3,7 +3,7 @@ import type {
   AgreeToWaiverCommandDrivingPort,
   AgreeToWaiverCommandPayload,
 } from '../port/AgreeToWaiverCommandDrivingPort';
-import { agreeToWaiverCommandSchema } from './agreeToWaiverCommandSchema';
+import { agreeToWaiverCommandDrivingAdapterSchema } from './agreeToWaiverCommandDrivingAdapterSchema';
 
 export type AgreeToWaiverCommandDrivingFailure = 'invalidInput';
 
@@ -18,7 +18,7 @@ export async function agreeToWaiverCommandDrivingAdapter(
 ): Promise<
   Result<AgreeToWaiverCommandPayload, AgreeToWaiverCommandDrivingFailure>
 > {
-  const parsed = agreeToWaiverCommandSchema.safeParse(input);
+  const parsed = agreeToWaiverCommandDrivingAdapterSchema.safeParse(input);
 
   if (!parsed.success) {
     return Err('invalidInput');

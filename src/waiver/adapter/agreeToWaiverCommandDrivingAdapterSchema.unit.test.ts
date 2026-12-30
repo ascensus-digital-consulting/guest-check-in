@@ -1,6 +1,6 @@
 import { Empty } from '@internal/empty';
 import { describe, expect, it } from 'vitest';
-import { agreeToWaiverCommandSchema } from './agreeToWaiverCommandSchema';
+import { agreeToWaiverCommandDrivingAdapterSchema } from './agreeToWaiverCommandDrivingAdapterSchema';
 
 const validPayload = {
   firstName: 'Ada',
@@ -9,9 +9,11 @@ const validPayload = {
   accepted: true,
 };
 
-describe('agreeToWaiverCommandSchema', () => {
+describe('agreeToWaiverCommandDrivingAdapterSchema', () => {
   it('accepts a complete waiver command payload', () => {
-    expect(agreeToWaiverCommandSchema.safeParse(validPayload)).toEqual({
+    expect(
+      agreeToWaiverCommandDrivingAdapterSchema.safeParse(validPayload),
+    ).toEqual({
       success: true,
       data: validPayload,
     });
@@ -19,7 +21,7 @@ describe('agreeToWaiverCommandSchema', () => {
 
   it('trims first name, last name, and waiver', () => {
     expect(
-      agreeToWaiverCommandSchema.safeParse({
+      agreeToWaiverCommandDrivingAdapterSchema.safeParse({
         ...validPayload,
         firstName: ' Ada ',
         lastName: ' Lovelace ',
@@ -33,7 +35,7 @@ describe('agreeToWaiverCommandSchema', () => {
 
   it('rejects an empty first name', () => {
     expect(
-      agreeToWaiverCommandSchema.safeParse({
+      agreeToWaiverCommandDrivingAdapterSchema.safeParse({
         ...validPayload,
         firstName: Empty,
       }).success,
@@ -42,7 +44,7 @@ describe('agreeToWaiverCommandSchema', () => {
 
   it('rejects a whitespace-only last name', () => {
     expect(
-      agreeToWaiverCommandSchema.safeParse({
+      agreeToWaiverCommandDrivingAdapterSchema.safeParse({
         ...validPayload,
         lastName: ' ',
       }).success,
@@ -51,7 +53,7 @@ describe('agreeToWaiverCommandSchema', () => {
 
   it('rejects an empty waiver', () => {
     expect(
-      agreeToWaiverCommandSchema.safeParse({
+      agreeToWaiverCommandDrivingAdapterSchema.safeParse({
         ...validPayload,
         waiver: Empty,
       }).success,
@@ -60,7 +62,7 @@ describe('agreeToWaiverCommandSchema', () => {
 
   it('rejects a payload that has not been accepted', () => {
     expect(
-      agreeToWaiverCommandSchema.safeParse({
+      agreeToWaiverCommandDrivingAdapterSchema.safeParse({
         ...validPayload,
         accepted: false,
       }).success,

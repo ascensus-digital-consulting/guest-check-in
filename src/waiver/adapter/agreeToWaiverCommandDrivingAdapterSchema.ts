@@ -8,7 +8,7 @@ const trimmedNonEmptyString = z.string().refine(isNonEmptyString).trim();
  *
  * Accepts first name, last name, waiver text, and confirmation that agreed is true.
  */
-export const agreeToWaiverCommandSchema = z.strictObject({
+export const agreeToWaiverCommandDrivingAdapterSchema = z.strictObject({
   firstName: trimmedNonEmptyString,
   lastName: trimmedNonEmptyString,
   waiver: trimmedNonEmptyString,
