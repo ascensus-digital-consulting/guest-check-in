@@ -39,7 +39,7 @@ Dependencies point inward.
 
 A port sits between an adapter and an anti-corruption layer. It speaks the adapter’s language. A driven adapter implements a port. A driving adapter supplies concrete input through a port. Translation lives in the anti-corruption layer.
 
-Later slices will add ports for concerns such as scanning, guest lookup, waiver storage, sealing, logging, and identity. Each new port follows this boundary.
+Later slices will add ports for concerns such as scanning, guest lookup, waiver storage, sealing, logging, identity, and the clock. Each new port follows this boundary. See [clock.md](clock.md).
 
 ## 5. Out of scope for this record
 

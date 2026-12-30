@@ -92,7 +92,7 @@ A query may call one or more driven read ports. Each port still sits between its
 
 ### 5.2 Command
 
-A command starts from UI-shaped input, usually a CTA. Inbound anti-corruption translates that input into a domain shape. Domain operations run. Each outbound anti-corruption layer then translates the domain result into the shape required by its driven adapter.
+A command starts from UI-shaped input, usually a CTA. Inbound anti-corruption translates that input into a domain shape. When that domain shape needs an authoritative timestamp, inbound anti-corruption reads the clock driven port. Domain operations run. Each outbound anti-corruption layer then translates the domain result into the shape required by its driven adapter. See [clock.md](clock.md).
 
 ```
 CTA
