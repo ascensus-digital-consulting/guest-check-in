@@ -1,10 +1,6 @@
 import {
-  ensuresEmail,
   ensuresNonEmptyString,
-  ensuresPhoneNumber,
-  isEmail,
   isNonEmptyString,
-  isPhoneNumber,
 } from '@internal/branded-types';
 import { Err, Ok, type Result } from '@internal/result';
 import type { AgreeToWaiverCommandDomainInput } from '../../domain/AgreeToWaiverCommandDomainInput';
@@ -28,14 +24,6 @@ export function agreeToWaiverCommandInboundAcl(
     return Err('invalidLastName');
   }
 
-  if (!isEmail(payload.email)) {
-    return Err('invalidEmail');
-  }
-
-  if (!isPhoneNumber(payload.phoneNumber)) {
-    return Err('invalidPhoneNumber');
-  }
-
   if (!isNonEmptyString(payload.waiver)) {
     return Err('invalidWaiver');
   }
@@ -43,8 +31,6 @@ export function agreeToWaiverCommandInboundAcl(
   return Ok({
     firstName: ensuresNonEmptyString(firstName),
     lastName: ensuresNonEmptyString(lastName),
-    email: ensuresEmail(payload.email),
-    phoneNumber: ensuresPhoneNumber(payload.phoneNumber),
     waiver: ensuresNonEmptyString(payload.waiver),
     accepted: payload.accepted,
   });

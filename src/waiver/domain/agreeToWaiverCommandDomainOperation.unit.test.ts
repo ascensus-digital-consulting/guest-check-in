@@ -1,10 +1,6 @@
 import {
-  ensuresEmail,
   ensuresNonEmptyString,
-  ensuresPhoneNumber,
-  type Email,
   type NonEmptyString,
-  type PhoneNumber,
 } from '@internal/branded-types';
 import { PreconditionViolationError } from '@internal/design-by-contract';
 import { Empty } from '@internal/empty';
@@ -22,8 +18,6 @@ const clock: Clock = {
 const validInput: AgreeToWaiverCommandDomainInput = {
   firstName: ensuresNonEmptyString('Ada'),
   lastName: ensuresNonEmptyString('Lovelace'),
-  email: ensuresEmail('ada@example.com'),
-  phoneNumber: ensuresPhoneNumber('+1 (555) 010-1234'),
   waiver: ensuresNonEmptyString('Club waiver text'),
   accepted: true,
 };
@@ -34,8 +28,6 @@ describe('agreeToWaiverCommandDomainOperation', () => {
 
     expect(agreement).toEqual({
       name: 'Ada Lovelace',
-      email: 'ada@example.com',
-      phoneNumber: '(555) 010-1234',
       waiver: 'Club waiver text',
       agreedAt,
     });
@@ -55,24 +47,6 @@ describe('agreeToWaiverCommandDomainOperation', () => {
     expect(() =>
       agreeToWaiverCommandDomainOperation(
         { ...validInput, lastName: Empty as NonEmptyString },
-        clock,
-      ),
-    ).toThrow(PreconditionViolationError);
-  });
-
-  it('throws when email is not already an Email', () => {
-    expect(() =>
-      agreeToWaiverCommandDomainOperation(
-        { ...validInput, email: 'not-an-email' as Email },
-        clock,
-      ),
-    ).toThrow(PreconditionViolationError);
-  });
-
-  it('throws when phoneNumber is not already a PhoneNumber', () => {
-    expect(() =>
-      agreeToWaiverCommandDomainOperation(
-        { ...validInput, phoneNumber: '123' as PhoneNumber },
         clock,
       ),
     ).toThrow(PreconditionViolationError);

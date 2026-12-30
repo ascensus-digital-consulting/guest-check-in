@@ -1,8 +1,6 @@
 import {
   ensuresNonEmptyString,
-  isEmail,
   isNonEmptyString,
-  isPhoneNumber,
 } from '@internal/branded-types';
 import {
   checkPostcondition,
@@ -25,13 +23,11 @@ function fullName(firstName: string, lastName: string): string {
  *
  * Preconditions:
  * - firstName, lastName, and waiver are already NonEmptyString
- * - email is already Email
- * - phoneNumber is already PhoneNumber
  * - accepted is already true
  *
  * Postconditions:
  * - name is firstName and lastName joined with a space
- * - email, phoneNumber, and waiver match the input
+ * - waiver matches the input
  * - agreedAt is the Date returned by clock.now()
  */
 export function agreeToWaiverCommandDomainOperation(
@@ -47,12 +43,6 @@ export function agreeToWaiverCommandDomainOperation(
     input.lastName,
     isNonEmptyString,
     'lastName must already be a NonEmptyString',
-  );
-  checkPrecondition(input.email, isEmail, 'email must already be an Email');
-  checkPrecondition(
-    input.phoneNumber,
-    isPhoneNumber,
-    'phoneNumber must already be a PhoneNumber',
   );
   checkPrecondition(
     input.waiver,
@@ -70,8 +60,6 @@ export function agreeToWaiverCommandDomainOperation(
 
   const agreement: WaiverAgreement = {
     name,
-    email: input.email,
-    phoneNumber: input.phoneNumber,
     waiver: input.waiver,
     agreedAt,
   };
@@ -80,16 +68,6 @@ export function agreeToWaiverCommandDomainOperation(
     agreement.name,
     (name) => name === fullName(input.firstName, input.lastName),
     'agreement name must be the supplied first and last name',
-  );
-  checkPostcondition(
-    agreement.email,
-    (email) => email === input.email,
-    'agreement must keep the supplied email',
-  );
-  checkPostcondition(
-    agreement.phoneNumber,
-    (phoneNumber) => phoneNumber === input.phoneNumber,
-    'agreement must keep the supplied phone number',
   );
   checkPostcondition(
     agreement.waiver,

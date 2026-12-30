@@ -6,12 +6,14 @@ These questions sit above or beside engineering. Under Atomic Product Developmen
 
 Do not invent answers here.
 
+MVP scope is recorded in [docs/mvp.md](../mvp.md). The MVP does not require encryption, cryptographic hashes of driving-licence data, email, or phone number. A guest completes a waiver on every scan. The questions below remain open for later work.
+
 ## Product and design
 
-1. What does “return visitor” mean: same scan bytes, same identity-document number, or same person across document changes?
+1. What does “return visitor” mean: same scan bytes, same identity-document number, or same person across document changes? The MVP does not recognise return visitors.
 2. May the live check-in surfaces show the name parsed from the current scan, with that name absent from ordinary storage?
-3. Does the club need routine access to email and phone after the visit?
-4. Which fields are sensitive PII: full scan payload, name, date of birth, address, licence number, email, phone?
+3. Does the club need routine access to email and phone after the visit? The MVP does not collect email or phone number. Those fields return with the later twelve-month waiver.
+4. Which fields are sensitive PII: full scan payload, name, date of birth, address, licence number, email, phone? The MVP does not require encryption.
 5. Who is the caller on the kiosk: a trusted club device, a signed-in staff member, or both?
 6. Which surfaces, if any, require staff authentication, MFA, or reCAPTCHA?
 

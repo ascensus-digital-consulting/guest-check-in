@@ -7,8 +7,6 @@ import type { AgreeToWaiverCommandPayload } from './AgreeToWaiverCommandPayload'
 const validPayload: AgreeToWaiverCommandPayload = {
   firstName: 'Ada',
   lastName: 'Lovelace',
-  email: 'ada@example.com',
-  phoneNumber: '+1 (555) 010-1234',
   waiver: 'Club waiver text',
   accepted: true,
 };
@@ -25,8 +23,6 @@ describe('agreeToWaiverCommandInboundAcl', () => {
     expect(result.value).toEqual({
       firstName: 'Ada',
       lastName: 'Lovelace',
-      email: 'ada@example.com',
-      phoneNumber: '(555) 010-1234',
       waiver: 'Club waiver text',
       accepted: true,
     });
@@ -48,14 +44,5 @@ describe('agreeToWaiverCommandInboundAcl', () => {
     });
 
     expect(result).toEqual({ kind: ResultKind.Err, error: 'invalidLastName' });
-  });
-
-  it('returns invalidEmail when the email is not an address', () => {
-    const result = agreeToWaiverCommandInboundAcl({
-      ...validPayload,
-      email: 'not-an-email',
-    });
-
-    expect(result).toEqual({ kind: ResultKind.Err, error: 'invalidEmail' });
   });
 });

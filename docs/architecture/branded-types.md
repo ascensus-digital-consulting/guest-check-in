@@ -66,7 +66,7 @@ Expected validation failures, such as a guest typing an empty name, stay as valu
 
 Branded types are an internal package in this repository: `packages/branded-types`. See [packages.md](packages.md).
 
-The package contains `Email`, `Millisecond`, `NonEmptyString`, and `PhoneNumber`. Further generic brands follow the mint and predicate shape. Product-specific brands stay in the product.
+The package contains `Email`, `Millisecond`, `NonEmptyString`, and `PhoneNumber`. Further generic brands follow the mint and predicate shape. Product-specific brands stay in the product. The MVP waiver agreement does not use `Email` or `PhoneNumber`. Those brands stay in the package for later work. See [docs/mvp.md](../mvp.md).
 
 The package depends on Design by Contract and Empty. It stays unpublished until a later extraction decision.
 

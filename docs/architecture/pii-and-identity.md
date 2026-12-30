@@ -1,8 +1,8 @@
 # PII sealing, return-visitor tokens, and rotation
 
-Status: Open
+Status: Deferred past the MVP
 
-This document records architecture discussion. The owner is still considering encryption. See `docs/architecture/README.md` and `docs/architecture/open-questions.md`.
+This document records architecture discussion. The MVP does not require encryption, cryptographic hashes of driving-licence data, email, or phone number. See [docs/mvp.md](../mvp.md), `docs/architecture/README.md`, and `docs/architecture/open-questions.md`.
 
 ## 1. PII at rest
 

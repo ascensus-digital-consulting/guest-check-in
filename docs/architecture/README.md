@@ -27,9 +27,13 @@ See `docs/atomic-product-development.md` for the parent frame.
 | TOTP MFA                               | [identity-and-access.md](identity-and-access.md)   | Chosen direction, surfaces still open         |
 | reCAPTCHA                              | [identity-and-access.md](identity-and-access.md)   | Chosen as a capability, placement still open  |
 | Reusable packages                      | [packages.md](packages.md)                         | Chosen direction                              |
-| PII sealing and offline decrypt        | [pii-and-identity.md](pii-and-identity.md)         | Open, owner still considering encryption      |
-| Return-visitor token                   | [pii-and-identity.md](pii-and-identity.md)         | Open, hash input still undecided              |
+| PII sealing and offline decrypt        | [pii-and-identity.md](pii-and-identity.md)         | Deferred past the MVP                         |
+| Return-visitor token                   | [pii-and-identity.md](pii-and-identity.md)         | Deferred past the MVP                         |
 | Key and pepper rotation                | [pii-and-identity.md](pii-and-identity.md)         | Required if sealing and tokens are adopted    |
+
+## MVP
+
+The first delivery scope is in [docs/mvp.md](../mvp.md).
 
 ## Open questions
 

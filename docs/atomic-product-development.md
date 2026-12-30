@@ -74,7 +74,7 @@ Choose and record patterns before writing the primitives that implement them. Co
 
 Engineering primitives are not design-system atoms. `Maybe<T>` and `Guid` are engineering primitives. `Button` is a design-system atom.
 
-The current pattern catalogue is `docs/architecture/README.md`.
+The current pattern catalogue is `docs/architecture/README.md`. MVP scope is `docs/mvp.md`.
 
 ## 5. Working order
 
