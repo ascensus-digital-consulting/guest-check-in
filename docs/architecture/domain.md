@@ -10,7 +10,7 @@ The domain holds product meaning and rules. Domain values do not use `null` or `
 
 ## 2. Maybe
 
-`Maybe<T>` is either present or absent. It is a plain discriminated union, not a class. Boundary adapters convert external absence into `Maybe`:
+`Maybe<T>` is either present or absent. It is a plain discriminated union, not a class. Anti-corruption layers convert external absence into `Maybe`:
 
 - Persistence `null` becomes absent
 - Optional input becomes `Maybe` after validation

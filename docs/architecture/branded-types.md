@@ -56,7 +56,7 @@ One module owns each brand’s predicate, mint, and type predicates. The public 
 
 - Design by Contract names the three clauses: precondition, postcondition, and invariant. A branded type carries an invariant. Construction establishes that invariant. A public precondition may require that the invariant still holds. A broken clause throws the matching clause violation error. See [design-by-contract.md](design-by-contract.md).
 - The domain uses branded types for values that must not be `null` or `undefined`. Absence remains `Maybe<T>`. See [domain.md](domain.md).
-- Adapters convert foreign strings and identifiers into branded types at the boundary. See [anti-corruption.md](anti-corruption.md).
+- Anti-corruption layers convert foreign strings and identifiers into branded types at the boundary. See [anti-corruption.md](anti-corruption.md) and [application-pipeline.md](application-pipeline.md).
 
 Expected validation failures, such as a guest typing an empty name, stay as values. A failed branded precondition after a value was already accepted is a contract violation.
 

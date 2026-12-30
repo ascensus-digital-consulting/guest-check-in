@@ -22,6 +22,7 @@ Do not invent answers here.
 3. Does incident lookup accept one private key, or a versioned key set for ranges that cross a rotation?
 4. Is this architecture for the guest kiosk only, or for a wider club platform?
 5. Does a later published Design by Contract library also include `Maybe` and branded types?
+6. When should the opinionated project template be extracted, and what generator surface should it publish?
 
 ## Research
 

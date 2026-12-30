@@ -1,12 +1,14 @@
 # Hexagonal architecture
 
-Status: Chosen direction
+Status: Chosen direction, pipeline placement revised
 
 This document records an Atomic Engineering pattern. See `docs/atomic-product-development.md` and `docs/architecture/README.md`.
 
+Adapter, port, and anti-corruption placement now follows [application-pipeline.md](application-pipeline.md). This document remains the record for inside-outside dependency direction.
+
 ## 1. Purpose
 
-Keep product behaviour independent of devices, frameworks, persistence, and external systems. The application core defines ports. Adapters translate the outside world to those ports. Composition roots construct adapters and pass ports inward.
+Keep product behaviour independent of devices, frameworks, persistence, and external systems. The application defines ports. Adapters provide thin access to I/O. Anti-corruption layers translate between the adapter’s shape and the domain shape. Composition roots construct adapters and bind them to ports. See [application-pipeline.md](application-pipeline.md).
 
 ## 2. Intended layers
 
@@ -15,10 +17,10 @@ These layers are the target structure. They are not yet implemented.
 | Layer                 | Responsibility                                                                                            |
 | --------------------- | --------------------------------------------------------------------------------------------------------- |
 | Domain                | Meaning, invariants, and domain types. No application orchestration, React, Next.js, DOM, or device code. |
-| Application           | Ports and use cases. Depends inward on the domain.                                                        |
-| Adapters              | Translate a concrete technology to a port.                                                                |
-| Design system         | Visual catalogue. Dumb components and surfaces.                                                           |
-| Page and server entry | Composition roots and view-model providers.                                                               |
+| Application           | Ports, anti-corruption layers, use cases, and queries or commands. Includes the domain.                   |
+| Adapters              | Thin I/O. Provide direct access to a device, store, or surface.                                           |
+| Design system         | Visual catalogue. Dumb components.                                                                        |
+| Page and server entry | Composition roots. Issue queries and commands, and provide view models.                                   |
 | Lib                   | Shared utilities with no layer knowledge.                                                                 |
 
 The design system remains governed by `docs/ux/atomic-design-system.md`. Device I/O belongs in adapters.
@@ -27,15 +29,15 @@ The design system remains governed by `docs/ux/atomic-design-system.md`. Device 
 
 Dependencies point inward.
 
-- Domain imports nothing from application, adapters, the design system, or entry points.
-- Application imports the domain and its own ports. It does not import adapters, the design system, or entry points.
-- Adapters implement application ports. They do not import entry points or design-system organisms.
+- Domain imports nothing from application orchestration, adapters, the design system, or entry points.
+- Application anti-corruption layers and use cases import the domain and the ports. They do not import adapters, the design system, or entry points.
+- Adapters implement or call ports. They do not import the domain, entry points, or design-system surfaces that belong to a slice.
 - The design system does not import application ports, domain types, or adapters.
 - Composition roots may construct adapters and depend on ports.
 
 ## 4. Ports and adapters
 
-A port is an application-facing contract. A driven adapter implements a port. A driving adapter, such as a page, server action, or route handler, calls application code and supplies port implementations.
+A port sits between an adapter and an anti-corruption layer. It speaks the adapter’s language. A driven adapter implements a port. A driving adapter supplies concrete input through a port. Translation lives in the anti-corruption layer.
 
 Later slices will add ports for concerns such as scanning, guest lookup, waiver storage, sealing, logging, and identity. Each new port follows this boundary.
 

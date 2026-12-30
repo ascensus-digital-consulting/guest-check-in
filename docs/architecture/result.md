@@ -29,7 +29,7 @@ The chosen primitive surface is:
 
 - `Maybe<T>` covers absence of a value. A missing optional field is `None()`. A failed operation is `Err`. See [domain.md](domain.md).
 - Design by Contract keeps expected outcomes as values. A contract violation or infrastructure failure still throws. See [design-by-contract.md](design-by-contract.md).
-- Adapters translate foreign input at the boundary and return `Result` when that translation can fail as an expected outcome. See [anti-corruption.md](anti-corruption.md).
+- Anti-corruption layers translate foreign input at the boundary and return `Result` when that translation can fail as an expected outcome. See [anti-corruption.md](anti-corruption.md) and [application-pipeline.md](application-pipeline.md).
 - A trust boundary parses or validates untrusted input once. Success becomes `Ok` of an accepted value. Failure becomes `Err` of a named outcome.
 
 ## 4. Portable package
