@@ -162,9 +162,9 @@ src/
 
 `app/` is the composition root. It constructs thin adapters, binds them to ports, issues queries and commands, and starts the journey.
 
-`packages/` holds generic primitives used by every slice, such as `Maybe`, `Result`, and branded types. See [packages.md](packages.md).
+`packages/` holds generic primitives used by every slice, such as `Maybe`, `Result`, branded types, and `Clock`. See [packages.md](packages.md).
 
-A domain type or translator moves to a shared place only when a second slice needs the same contract.
+A domain type or translator moves to a shared place only when a second slice needs the same contract. Generic primitives may move to `packages/` when the contract is generic.
 
 ## 7. Future project template
 

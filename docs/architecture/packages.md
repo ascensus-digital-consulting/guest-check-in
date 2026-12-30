@@ -21,6 +21,7 @@ Candidate cross-project packages, once their patterns are chosen:
 - `Result`
 - Branded types
 - `Empty`
+- Clock
 - Structured logging and boundary wrappers
 - Identity token and pepper rotation
 - PII sealing and opening
@@ -38,6 +39,8 @@ Design by Contract is an internal package in this repository: `packages/design-b
 Branded types are an internal package in this repository: `packages/branded-types`. The package contains `Email`, `Millisecond`, `NonEmptyString`, and `PhoneNumber`. It stays unpublished until a later extraction decision.
 
 `Empty` is an internal package in this repository: `packages/empty`. It stays unpublished until a later extraction decision.
+
+`Clock` is an internal package in this repository: `packages/clock`. It contains the `Clock` port and `SystemClockAdapter`. It stays unpublished until a later extraction decision.
 
 The structured logger is an internal package in this repository: `packages/observability`. It stays unpublished until a later extraction decision. Boundary wrappers stay out of this package until those entries exist.
 
