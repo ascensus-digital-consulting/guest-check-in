@@ -1,6 +1,6 @@
 import { ensuresNonEmptyString } from '@internal/branded-types';
 import type { AgreeToWaiverCommandDomainInput } from '../domain/types/AgreeToWaiverCommandDomainInput';
-import type { AgreeToWaiverCommandPayload } from './types/AgreeToWaiverCommandPayload';
+import type { AgreeToWaiverCommandPayload } from '../port/AgreeToWaiverCommandDrivingPort';
 
 /**
  * Translates an accepted agree-to-waiver payload into domain input.

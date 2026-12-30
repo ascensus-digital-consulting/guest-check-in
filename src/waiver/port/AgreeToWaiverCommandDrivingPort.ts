@@ -4,3 +4,7 @@ export type AgreeToWaiverCommandPayload = {
   waiver: string;
   accepted: true;
 };
+
+export type AgreeToWaiverCommandDrivingPort = (
+  payload: AgreeToWaiverCommandPayload,
+) => Promise<void>;

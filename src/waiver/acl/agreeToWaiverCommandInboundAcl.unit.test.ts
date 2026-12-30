@@ -2,7 +2,7 @@ import { InvariantViolationError } from '@internal/design-by-contract';
 import { Empty } from '@internal/empty';
 import { describe, expect, it } from 'vitest';
 import { agreeToWaiverCommandInboundAcl } from './agreeToWaiverCommandInboundAcl';
-import type { AgreeToWaiverCommandPayload } from './types/AgreeToWaiverCommandPayload';
+import type { AgreeToWaiverCommandPayload } from '../port/AgreeToWaiverCommandDrivingPort';
 
 const validPayload: AgreeToWaiverCommandPayload = {
   firstName: 'Ada',
