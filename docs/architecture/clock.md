@@ -49,7 +49,7 @@ The first consumer is the waiver agreement command. The clock port lives with th
 
 ## 6. Out of scope for this record
 
-- Wiring the waiver inbound anti-corruption layer to `Clock`
+- Binding `SystemClockAdapter` at the waiver command composition root
 - Structured logger timestamps
 - Extraction of `Clock` into a reusable package
 
