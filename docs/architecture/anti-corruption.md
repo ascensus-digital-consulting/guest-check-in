@@ -16,6 +16,8 @@ A surface query produces a view model. Surfaces render that view model. The mapp
 
 UI validation, such as form schemas, protects the form. Domain validation protects the record. Both gates exist.
 
+The trust boundary for guest command input is the Zod schema. That schema is not written yet. After the schema accepts a payload, later layers treat those claims as programmer assumptions. The inbound anti-corruption layer translates the accepted payload into a domain shape. It does not enforce domain rules such as waiver acceptance.
+
 ## 3. Persistence and external systems
 
 Database rows, scan payloads, auth-library sessions, and third-party responses stay on the adapter side of the port. The anti-corruption layer translates those foreign shapes into domain types, including branded types, and calls `ensures...` when a raw value becomes a branded value. A translation that can fail as an expected outcome returns `Result<T, E>`. The domain sees its own types. See [branded-types.md](branded-types.md), [result.md](result.md), and [application-pipeline.md](application-pipeline.md).
