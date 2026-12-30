@@ -8,7 +8,7 @@ The anti-corruption layer now sits between a port and the domain, as recorded in
 
 ## 1. Purpose
 
-Keep foreign models out of the domain. Translate at the edges.
+Keep foreign models out of the domain. Translate at the edges. When a port already returns the domain model, no anti-corruption layer is required. `Clock` is that case: `now()` returns the `Date` the domain stores. See [clock.md](clock.md).
 
 ## 2. UI boundary
 

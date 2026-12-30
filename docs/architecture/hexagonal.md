@@ -29,7 +29,7 @@ The design system remains governed by `docs/ux/atomic-design-system.md`. Device 
 
 Dependencies point inward.
 
-- Domain imports nothing from application orchestration, adapters, the design system, or entry points.
+- Domain imports nothing from application orchestration, adapters, the design system, or entry points. Domain may import `Clock`. Other ports stay behind anti-corruption layers.
 - Application anti-corruption layers and use cases import the domain and the ports. They do not import adapters, the design system, or entry points.
 - Adapters implement or call ports. They do not import the domain, entry points, or design-system surfaces that belong to a slice.
 - The design system does not import application ports, domain types, or adapters.
@@ -39,7 +39,9 @@ Dependencies point inward.
 
 A port sits between an adapter and an anti-corruption layer. It speaks the adapter’s language. A driven adapter implements a port. A driving adapter supplies concrete input through a port. Translation lives in the anti-corruption layer.
 
-Later slices will add ports for concerns such as scanning, guest lookup, waiver storage, sealing, logging, identity, and the clock. Each new port follows this boundary. See [clock.md](clock.md).
+`Clock` is the exception recorded in [clock.md](clock.md). The port and the domain share the `Date` instant type, so the domain may call `Clock` directly.
+
+Later slices will add ports for concerns such as scanning, guest lookup, waiver storage, sealing, logging, and identity. Each new port follows this boundary unless a later record names another exception.
 
 ## 5. Out of scope for this record
 

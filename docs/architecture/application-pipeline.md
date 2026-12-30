@@ -30,6 +30,8 @@ An adapter stays as thin as possible. It provides direct access to the I/O mecha
 
 A port sits between an adapter and an anti-corruption layer. The port speaks the adapter’s language: raw input, a store record, or a view model. Domain language begins after inbound translation and ends before outbound translation.
 
+`Clock` is the exception. `now()` returns a `Date`, and the domain uses that same `Date` type. No clock anti-corruption layer is required. A domain operation that needs the current instant may depend on `Clock` and call `now()`. See [clock.md](clock.md).
+
 A view model is the payload of a UI port. The port is the contract. The view model is the shape that crosses that contract toward a surface.
 
 ## 3. Pipeline
@@ -92,7 +94,7 @@ A query may call one or more driven read ports. Each port still sits between its
 
 ### 5.2 Command
 
-A command starts from UI-shaped input, usually a CTA. Inbound anti-corruption translates that input into a domain shape. Domain operations run. When a domain result needs an authoritative timestamp, application orchestration reads the clock driven port and supplies that instant to the domain. Each outbound anti-corruption layer then translates the domain result into the shape required by its driven adapter. See [clock.md](clock.md).
+A command starts from UI-shaped input, usually a CTA. Inbound anti-corruption translates that input into a domain shape. Domain operations run. When a domain result needs an authoritative timestamp, the domain operation receives `Clock`, calls `now()`, and stores that `Date`. Each outbound anti-corruption layer then translates the domain result into the shape required by its driven adapter. See [clock.md](clock.md).
 
 ```
 CTA
@@ -172,7 +174,7 @@ The template is a later extraction. This product first records the pattern and p
 
 ## 8. Relationship to other patterns
 
-- Dependencies still point inward. Domain code does not import adapters, ports, anti-corruption layers, the design system, or entry points.
+- Dependencies still point inward. Domain code does not import adapters, anti-corruption layers, the design system, or entry points. Domain code may import `Clock`. Other ports stay behind anti-corruption layers.
 - Foreign models stay out of the domain. Scan payloads, store records, and view models remain outside `domain/`.
 - Expected translation failures return `Result<T, E>`. Absence inside a domain shape still uses `Maybe<T>`.
 - Pages remain composition roots. They wire slices, issue queries and commands, and provide view models to surfaces. They do not parse device payloads.
