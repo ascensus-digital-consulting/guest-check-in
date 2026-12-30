@@ -1,37 +1,21 @@
-import {
-  ensuresNonEmptyString,
-  isNonEmptyString,
-} from '@internal/branded-types';
-import { Err, Ok, type Result } from '@internal/result';
+import { ensuresNonEmptyString } from '@internal/branded-types';
 import type { AgreeToWaiverCommandDomainInput } from '../domain/types/AgreeToWaiverCommandDomainInput';
-import type { AgreeToWaiverCommandInboundAclFailure } from './types/AgreeToWaiverCommandInboundAclFailure';
 import type { AgreeToWaiverCommandPayload } from './types/AgreeToWaiverCommandPayload';
 
+/**
+ * Translates an accepted agree-to-waiver payload into domain input.
+ *
+ * The Zod schema has already accepted first name, last name, waiver text, and
+ * `accepted: true`. This layer mints branded names and waiver text. It does not
+ * enforce waiver acceptance.
+ */
 export function agreeToWaiverCommandInboundAcl(
   payload: AgreeToWaiverCommandPayload,
-): Result<
-  AgreeToWaiverCommandDomainInput,
-  AgreeToWaiverCommandInboundAclFailure
-> {
-  const firstName = payload.firstName.trim();
-  const lastName = payload.lastName.trim();
-
-  if (!isNonEmptyString(firstName)) {
-    return Err('invalidFirstName');
-  }
-
-  if (!isNonEmptyString(lastName)) {
-    return Err('invalidLastName');
-  }
-
-  if (!isNonEmptyString(payload.waiver)) {
-    return Err('invalidWaiver');
-  }
-
-  return Ok({
-    firstName: ensuresNonEmptyString(firstName),
-    lastName: ensuresNonEmptyString(lastName),
+): AgreeToWaiverCommandDomainInput {
+  return {
+    firstName: ensuresNonEmptyString(payload.firstName),
+    lastName: ensuresNonEmptyString(payload.lastName),
     waiver: ensuresNonEmptyString(payload.waiver),
     accepted: payload.accepted,
-  });
+  };
 }

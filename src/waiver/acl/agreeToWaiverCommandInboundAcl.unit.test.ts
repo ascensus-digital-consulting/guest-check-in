@@ -1,5 +1,5 @@
+import { InvariantViolationError } from '@internal/design-by-contract';
 import { Empty } from '@internal/empty';
-import { ResultKind } from '@internal/result';
 import { describe, expect, it } from 'vitest';
 import { agreeToWaiverCommandInboundAcl } from './agreeToWaiverCommandInboundAcl';
 import type { AgreeToWaiverCommandPayload } from './types/AgreeToWaiverCommandPayload';
@@ -12,15 +12,8 @@ const validPayload: AgreeToWaiverCommandPayload = {
 };
 
 describe('agreeToWaiverCommandInboundAcl', () => {
-  it('translates a valid payload into domain input', () => {
-    const result = agreeToWaiverCommandInboundAcl(validPayload);
-
-    expect(result.kind).toBe(ResultKind.Ok);
-    if (result.kind !== ResultKind.Ok) {
-      return;
-    }
-
-    expect(result.value).toEqual({
+  it('translates an accepted payload into domain input', () => {
+    expect(agreeToWaiverCommandInboundAcl(validPayload)).toEqual({
       firstName: 'Ada',
       lastName: 'Lovelace',
       waiver: 'Club waiver text',
@@ -28,21 +21,30 @@ describe('agreeToWaiverCommandInboundAcl', () => {
     });
   });
 
-  it('returns invalidFirstName when the first name is empty', () => {
-    const result = agreeToWaiverCommandInboundAcl({
-      ...validPayload,
-      firstName: ' ',
-    });
-
-    expect(result).toEqual({ kind: ResultKind.Err, error: 'invalidFirstName' });
+  it('throws when firstName cannot be minted as a NonEmptyString', () => {
+    expect(() =>
+      agreeToWaiverCommandInboundAcl({
+        ...validPayload,
+        firstName: Empty,
+      }),
+    ).toThrow(InvariantViolationError);
   });
 
-  it('returns invalidLastName when the last name is empty', () => {
-    const result = agreeToWaiverCommandInboundAcl({
-      ...validPayload,
-      lastName: Empty,
-    });
+  it('throws when lastName cannot be minted as a NonEmptyString', () => {
+    expect(() =>
+      agreeToWaiverCommandInboundAcl({
+        ...validPayload,
+        lastName: ' ',
+      }),
+    ).toThrow(InvariantViolationError);
+  });
 
-    expect(result).toEqual({ kind: ResultKind.Err, error: 'invalidLastName' });
+  it('throws when waiver cannot be minted as a NonEmptyString', () => {
+    expect(() =>
+      agreeToWaiverCommandInboundAcl({
+        ...validPayload,
+        waiver: Empty,
+      }),
+    ).toThrow(InvariantViolationError);
   });
 });
