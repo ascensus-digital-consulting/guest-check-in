@@ -90,7 +90,7 @@ A contract protects a programmer assumption after a value has already been accep
 
 UI validation and domain contracts both exist. See [anti-corruption.md](anti-corruption.md).
 
-The trust boundary for guest command input is the Zod schema. That schema is not written yet. A guest who has not agreed to the waiver is stopped at that form gate. After the schema accepts a payload, `accepted: false` on the agree-to-waiver command is a contract violation. The domain operation throws `PreconditionViolationError`. The inbound anti-corruption layer translates `accepted` and does not enforce that rule.
+The trust boundary for guest command input is the Zod schema. A guest who has not agreed to the waiver is stopped at that form gate. After the schema accepts a payload, `accepted: false` on the agree-to-waiver command is a contract violation. The domain operation throws `PreconditionViolationError`. The inbound anti-corruption layer translates `accepted` and does not enforce that rule.
 
 A trust boundary parses or validates untrusted input once. Inner functions then rely on the accepted types and check their clauses. They do not repeat the boundary parse.
 

@@ -94,7 +94,7 @@ A query may call one or more driven read ports. Each port still sits between its
 
 ### 5.2 Command
 
-A command starts from UI-shaped input, usually a CTA. The Zod schema is the trust boundary for that input. That schema is not written yet. Inbound anti-corruption translates the accepted payload into a domain shape. Domain operations run. When a domain result needs an authoritative timestamp, the domain operation receives `Clock`, calls `now()`, and stores that `Date`. Each outbound anti-corruption layer then translates the domain result into the shape required by its driven adapter. See [clock.md](clock.md), [anti-corruption.md](anti-corruption.md), and [design-by-contract.md](design-by-contract.md).
+A command starts from UI-shaped input, usually a CTA. The Zod schema is the trust boundary for that input. Inbound anti-corruption translates the accepted payload into a domain shape. Domain operations run. When a domain result needs an authoritative timestamp, the domain operation receives `Clock`, calls `now()`, and stores that `Date`. Each outbound anti-corruption layer then translates the domain result into the shape required by its driven adapter. See [clock.md](clock.md), [anti-corruption.md](anti-corruption.md), and [design-by-contract.md](design-by-contract.md).
 
 ```
 CTA

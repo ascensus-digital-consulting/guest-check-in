@@ -16,7 +16,7 @@ A surface query produces a view model. Surfaces render that view model. The mapp
 
 UI validation, such as form schemas, protects the form. Domain validation protects the record. Both gates exist.
 
-The trust boundary for guest command input is the Zod schema. That schema is not written yet. After the schema accepts a payload, later layers treat those claims as programmer assumptions. The inbound anti-corruption layer translates the accepted payload into a domain shape. It does not enforce domain rules such as waiver acceptance.
+The trust boundary for guest command input is the Zod schema. After the schema accepts a payload, later layers treat those claims as programmer assumptions. The inbound anti-corruption layer translates the accepted payload into a domain shape. It does not enforce domain rules such as waiver acceptance.
 
 ## 3. Persistence and external systems
 
