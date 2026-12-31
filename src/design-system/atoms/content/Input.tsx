@@ -8,7 +8,7 @@ export function Input({ className, ...props }: Readonly<InputProps>) {
   return (
     <BaseInput
       className={cn(
-        'h-(--control-height) px-(--field-inset) text-base',
+        'h-(--control-height) px-(--field-inset) text-base [text-box-trim:none]',
         className,
       )}
       {...props}

@@ -28,3 +28,6 @@ export const LongValue: Story = {
       'A deliberately long value that should not break the layout '.repeat(3),
   },
 };
+export const Descenders: Story = {
+  args: { defaultValue: 'Young Mary' },
+};
