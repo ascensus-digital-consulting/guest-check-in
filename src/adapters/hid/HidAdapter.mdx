@@ -8,12 +8,14 @@ import * as Stories from './HidAdapter.stories';
 HID adapter capture host. Device I/O for keyboard-style scanner input. It is not a design-system component.
 
 - **Layer:** adapter
-- **Responsibilities:** capture, idle completion, payload delivery, scan wait feedback
+- **Responsibilities:** capture, idle completion, payload delivery, scan wait feedback, capture focus
 - **Semantic responsibility:** Receives keyboard-style text in a visible textarea, shows a simulated progress bar while a scan is arriving, and raises one completion event after entry goes idle.
 
 ## Invariants
 
 - Renders a visible textarea that can receive focus.
+- Focuses the capture textarea when the adapter mounts.
+- Restores focus to the capture textarea if user interaction moves focus away.
 - Requires `completeAfterIdle`, a `Millisecond`.
 - Re-checks `completeAfterIdle` with `checkPrecondition` and `isMillisecond` on entry.
 - Shows a determinate progress bar while the capture field holds scan text.

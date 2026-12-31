@@ -46,8 +46,34 @@ export const Default: Story = {
     await expect(
       canvas.queryByRole('progressbar', { name: 'Scan progress' }),
     ).toBeNull();
-    await userEvent.click(field);
-    await expect(field).toHaveFocus();
+    await waitFor(async () => {
+      await expect(field).toHaveFocus();
+    });
+  },
+};
+
+export const RestoresFocus: Story = {
+  render: (args) => (
+    <div className="flex w-full flex-col gap-8">
+      <button type="button">Move focus away</button>
+      <HidAdapter {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole('textbox', { name: 'Scan capture' });
+
+    await waitFor(async () => {
+      await expect(field).toHaveFocus();
+    });
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Move focus away' }),
+    );
+
+    await waitFor(async () => {
+      await expect(field).toHaveFocus();
+    });
   },
 };
 
