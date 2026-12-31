@@ -1,0 +1,49 @@
+import { Empty } from '@internal/empty';
+
+const RECORD_SEPARATOR = String.fromCodePoint(0x1e);
+
+export const US_DRIVING_LICENCE_PAYLOAD = [
+  '@',
+  Empty,
+  'ANSI 636000090002DL00410278ZV03190008DL',
+  'DAQD1234567',
+  'DCSSMITH',
+  'DDEN',
+  'DACJANE',
+  'DDFN',
+  'DADNONE',
+  'DDGN',
+  'DBB01151990',
+  'DCGUSA',
+].join('\n');
+
+export const REALISTIC_US_DRIVING_LICENCE_PAYLOAD = [
+  '@',
+  Empty,
+  RECORD_SEPARATOR,
+  'ANSI 636000110002DL00410278ZV03190008DLDAQT64235789',
+  'DCSSAMPLE',
+  'DDEN',
+  'DACMICHAEL',
+  'DDFN',
+  'DADJOHN',
+  'DDGN',
+  'DBB19900302',
+  'DCGUSA',
+].join('\n');
+
+export const CONCATENATED_US_DRIVING_LICENCE_PAYLOAD =
+  REALISTIC_US_DRIVING_LICENCE_PAYLOAD.replace(/[\n\r]/g, Empty).replaceAll(
+    RECORD_SEPARATOR,
+    Empty,
+  );
+
+export const CANADIAN_DRIVING_LICENCE_PAYLOAD = [
+  '@',
+  Empty,
+  'ANSI 636000090002DL00410278ZV03190008DL',
+  'DAQD1234567',
+  'DCSSMITH',
+  'DACJANE',
+  'DCGCAN',
+].join('\n');
