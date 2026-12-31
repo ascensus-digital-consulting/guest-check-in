@@ -34,13 +34,43 @@ async function enterCapture(field: HTMLElement, value: string) {
   await fireEvent.change(field, { target: { value } });
 }
 
+function scanProgressValue(bar: HTMLElement) {
+  return (bar as HTMLProgressElement).value;
+}
+
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole('textbox', { name: 'Scan capture' });
     await expect(field).toBeVisible();
+    await expect(
+      canvas.queryByRole('progressbar', { name: 'Scan progress' }),
+    ).toBeNull();
     await userEvent.click(field);
     await expect(field).toHaveFocus();
+  },
+};
+
+export const ShowsSimulatedProgress: Story = {
+  args: {
+    completeAfterIdle: ensuresMillisecond(4000),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole('textbox', { name: 'Scan capture' });
+
+    await userEvent.click(field);
+    await enterCapture(field, 'LINE1');
+
+    const bar = canvas.getByRole('progressbar', { name: 'Scan progress' });
+    await expect(bar).toBeVisible();
+    const startedAt = scanProgressValue(bar);
+
+    await waitFor(async () => {
+      const now = scanProgressValue(bar);
+      await expect(now).toBeGreaterThan(startedAt);
+      await expect(now).toBeLessThan(100);
+    });
   },
 };
 
@@ -62,6 +92,9 @@ export const CompletesAfterIdle: Story = {
       { timeout: 2000 },
     );
     await expect(field).toHaveValue(Empty);
+    await expect(
+      canvas.queryByRole('progressbar', { name: 'Scan progress' }),
+    ).toBeNull();
   },
 };
 

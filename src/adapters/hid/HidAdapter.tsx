@@ -5,6 +5,9 @@ import { checkPrecondition } from '@internal/design-by-contract';
 import { Empty } from '@internal/empty';
 import { useEffect, useEffectEvent, useState } from 'react';
 
+const SIMULATED_PROGRESS_CEILING = 90;
+const SIMULATED_PROGRESS_TIME_CONSTANT_MS = 1600;
+
 export type HidAdapterProps = {
   onComplete: (payload: string) => void;
   completeAfterIdle: Millisecond;
@@ -15,6 +18,8 @@ export function HidAdapter({
   completeAfterIdle,
 }: Readonly<HidAdapterProps>) {
   const [capture, setCapture] = useState(Empty);
+  const scanning = capture !== Empty;
+  const progress = useSimulatedScanProgress(scanning);
 
   useCompleteCaptureAfterIdle({
     capture,
@@ -32,17 +37,71 @@ export function HidAdapter({
   );
 
   return (
-    <textarea
-      aria-label="Scan capture"
-      autoCapitalize="off"
-      autoComplete="off"
-      autoCorrect="off"
-      className="min-h-48 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-      onChange={(event) => setCapture(event.target.value)}
-      spellCheck={false}
-      value={capture}
+    <div className="flex w-full flex-col gap-8">
+      {scanning ? <ScanProgressBar value={progress} /> : null}
+      <textarea
+        aria-label="Scan capture"
+        autoCapitalize="off"
+        autoComplete="off"
+        autoCorrect="off"
+        className="min-h-48 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        onChange={(event) => setCapture(event.target.value)}
+        spellCheck={false}
+        value={capture}
+      />
+    </div>
+  );
+}
+
+function ScanProgressBar({ value }: Readonly<{ value: number }>) {
+  const rounded = Math.round(value);
+
+  return (
+    <progress
+      aria-label="Scan progress"
+      className="block h-3 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary"
+      max={100}
+      value={rounded}
     />
   );
+}
+
+function useSimulatedScanProgress(scanning: boolean) {
+  const [progress, setProgress] = useState(0);
+  const [wasScanning, setWasScanning] = useState(scanning);
+
+  if (scanning !== wasScanning) {
+    setWasScanning(scanning);
+    if (scanning) {
+      setProgress(0);
+    }
+  }
+
+  useEffect(() => {
+    if (!scanning) {
+      return;
+    }
+
+    const startedAt = performance.now();
+    let frameId = 0;
+
+    const tick = (now: number) => {
+      const elapsed = now - startedAt;
+      const next =
+        SIMULATED_PROGRESS_CEILING *
+        (1 - Math.exp(-elapsed / SIMULATED_PROGRESS_TIME_CONSTANT_MS));
+      setProgress(next);
+      frameId = window.requestAnimationFrame(tick);
+    };
+
+    frameId = window.requestAnimationFrame(tick);
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+    };
+  }, [scanning]);
+
+  return scanning ? progress : 0;
 }
 
 function useCompleteCaptureAfterIdle({
