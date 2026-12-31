@@ -146,7 +146,7 @@ export const AgreeShowsCompleteThenDoneReturnsToWelcome: Story = {
     });
     await userEvent.click(canvas.getByRole('button', { name: 'Agree' }));
     await expect(
-      canvas.getByRole('heading', { name: 'Jane Smith is now checked in' }),
+      canvas.getByRole('heading', { name: 'Guest is now checked in' }),
     ).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Done' }));
     await expect(

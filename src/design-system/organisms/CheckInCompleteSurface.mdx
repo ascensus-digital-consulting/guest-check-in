@@ -9,27 +9,21 @@ import * as Stories from './CheckInCompleteSurface.stories';
 - **Domain:** domain-specific
 - **Reuse scope:** application
 - **Responsibilities:** presentation, layout, interaction
-- **Semantic responsibility:** Presents check-in confirmation for a guest or a staff member.
-- **States:** guest confirmation, staff confirmation with supporting copy
+- **Semantic responsibility:** Presents check-in confirmation after the waiver is agreed.
+- **States:** confirmation
 
 ## Invariants
 
-- Faces a guest or a staff member. The audience is decided by the copy it receives.
-- Shows one line of confirmation copy: the guest name followed by "is now checked in".
-- Shows optional supporting copy when it is supplied, for example a previous waiver signed date.
+- Faces the guest after check-in is complete.
+- Shows one line of confirmation copy: "Guest is now checked in".
 - Offers a Done control that calls `onDone`.
-- Composes Container for the iPad landscape canvas, Heading for the confirmation line, and Text for the optional note.
+- Composes Container for the iPad landscape canvas, Heading for the confirmation line, and Button for Done.
 - Fills the iPad landscape canvas and centres its content.
 
 ## Example
 
 ```tsx
-<CheckInCompleteSurface
-  viewModel={{
-    guestName: 'Alex Chen',
-    onDone: () => {},
-  }}
-/>
+<CheckInCompleteSurface onDone={() => {}} />
 ```
 
 CheckInCompleteSurface places the confirmation Heading and the Done control inside Container.
