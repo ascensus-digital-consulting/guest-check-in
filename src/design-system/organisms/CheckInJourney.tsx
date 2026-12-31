@@ -50,12 +50,11 @@ export function CheckInJourney({
     armScanner();
   }
 
-  function handleAgree() {
-    if (guestName) {
-      void recordWaiverAgreement?.(
-        `${guestName.firstName} ${guestName.lastName}`,
-      );
-    }
+  function handleAgree(agreedName: LicenceName) {
+    setGuestName(agreedName);
+    void recordWaiverAgreement?.(
+      `${agreedName.firstName} ${agreedName.lastName}`,
+    );
     showSurface('complete');
   }
 
@@ -130,34 +129,11 @@ export function CheckInJourney({
   }
 
   if (surface === 'waiver' && guestName) {
-    return (
-      <GuestWaiverSurface
-        viewModel={{
-          firstName: guestName.firstName,
-          lastName: guestName.lastName,
-          onFirstNameChange: (firstName) =>
-            setGuestName((current) =>
-              current ? { ...current, firstName } : current,
-            ),
-          onLastNameChange: (lastName) =>
-            setGuestName((current) =>
-              current ? { ...current, lastName } : current,
-            ),
-          onAgree: handleAgree,
-        }}
-      />
-    );
+    return <GuestWaiverSurface licenceName={guestName} onAgree={handleAgree} />;
   }
 
   if (surface === 'complete' && guestName) {
-    return (
-      <CheckInCompleteSurface
-        viewModel={{
-          guestName: `${guestName.firstName} ${guestName.lastName}`,
-          onDone: handleDone,
-        }}
-      />
-    );
+    return <CheckInCompleteSurface onDone={handleDone} />;
   }
 
   return (

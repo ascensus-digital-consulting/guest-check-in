@@ -1,17 +1,11 @@
 import { Empty } from '@internal/empty';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
-import {
-  GuestWaiverSurface,
-  type GuestWaiverSurfaceViewModel,
-} from './GuestWaiverSurface';
+import { GuestWaiverSurface } from './GuestWaiverSurface';
 
-const namedViewModel: GuestWaiverSurfaceViewModel = {
+const namedLicence = {
   firstName: 'Alex',
   lastName: 'Chen',
-  onFirstNameChange: fn(),
-  onLastNameChange: fn(),
-  onAgree: fn(),
 };
 
 const meta = {
@@ -19,7 +13,8 @@ const meta = {
   component: GuestWaiverSurface,
   parameters: { layout: 'fullscreen' },
   args: {
-    viewModel: namedViewModel,
+    licenceName: namedLicence,
+    onAgree: fn(),
   },
 } satisfies Meta<typeof GuestWaiverSurface>;
 
@@ -68,26 +63,18 @@ export const NeedsAgreement: Story = {
 };
 
 export const EditsName: Story = {
-  args: {
-    viewModel: {
-      ...namedViewModel,
-      onFirstNameChange: fn(),
-      onLastNameChange: fn(),
-    },
-  },
-  play: async ({ canvasElement, args }) => {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const firstName = canvas.getByLabelText('First name');
     await userEvent.clear(firstName);
     await userEvent.type(firstName, 'Alexandra');
-    await expect(args.viewModel.onFirstNameChange).toHaveBeenCalled();
+    await expect(firstName).toHaveValue('Alexandra');
   },
 };
 
 export const LongName: Story = {
   args: {
-    viewModel: {
-      ...namedViewModel,
+    licenceName: {
       firstName: 'Alexandria Catherine',
       lastName: 'Montgomery-Chen',
     },
@@ -95,23 +82,33 @@ export const LongName: Story = {
 };
 
 export const Agrees: Story = {
-  args: {
-    viewModel: {
-      ...namedViewModel,
-      onAgree: fn(),
-    },
-  },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Agree' }));
-    await expect(args.viewModel.onAgree).toHaveBeenCalled();
+    await expect(args.onAgree).toHaveBeenCalledWith({
+      firstName: 'Alex',
+      lastName: 'Chen',
+    });
+  },
+};
+
+export const AgreesWithEditedName: Story = {
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const firstName = canvas.getByLabelText('First name');
+    await userEvent.clear(firstName);
+    await userEvent.type(firstName, 'Alexandra');
+    await userEvent.click(canvas.getByRole('button', { name: 'Agree' }));
+    await expect(args.onAgree).toHaveBeenCalledWith({
+      firstName: 'Alexandra',
+      lastName: 'Chen',
+    });
   },
 };
 
 export const EmptyName: Story = {
   args: {
-    viewModel: {
-      ...namedViewModel,
+    licenceName: {
       firstName: Empty,
       lastName: Empty,
     },

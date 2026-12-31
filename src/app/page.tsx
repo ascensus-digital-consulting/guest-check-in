@@ -2,18 +2,24 @@
 
 import { useState } from 'react';
 import { ensuresMillisecond } from '@internal/branded-types';
+import { Empty } from '@internal/empty';
+import { ResultKind } from '@internal/result';
 import { parseUsDrivingLicenceName } from '@/adapters/aamva/parseUsDrivingLicenceName';
 import { HidAdapter } from '@/adapters/hid/HidAdapter';
 import { Container } from '@/design-system/atoms/layout/Container';
 import { CheckInCompleteSurface } from '@/design-system/organisms/CheckInCompleteSurface';
-import { GuestWaiverSurface } from '@/design-system/organisms/GuestWaiverSurface';
-import { Empty } from '@internal/empty';
+import {
+  GuestWaiverSurface,
+  type GuestWaiverName,
+} from '@/design-system/organisms/GuestWaiverSurface';
+import { recordedWaiverText } from '@/design-system/organisms/waiverText';
+import { agreeToWaiver } from './agreeToWaiver';
 
 type Step = 'scan' | 'waiver' | 'complete';
 
 export default function Home() {
   const [step, setStep] = useState<Step>('scan');
-  const [name, setName] = useState<{ firstName: string; lastName: string }>({
+  const [defaultName, setDefaultName] = useState<GuestWaiverName>({
     firstName: Empty,
     lastName: Empty,
   });
@@ -24,12 +30,21 @@ export default function Home() {
       return;
     }
 
-    setName(licenceName);
+    setDefaultName(licenceName);
     setStep('waiver');
   }
 
-  function onWaiverAgree() {
-    setStep('complete');
+  async function onWaiverAgree(guestName: GuestWaiverName) {
+    const result = await agreeToWaiver({
+      firstName: guestName.firstName,
+      lastName: guestName.lastName,
+      waiver: recordedWaiverText(),
+      accepted: true,
+    });
+
+    if (result.kind === ResultKind.Ok) {
+      setStep('complete');
+    }
   }
 
   switch (step) {
@@ -45,7 +60,10 @@ export default function Home() {
     case 'waiver':
       return (
         <Container>
-          <GuestWaiverSurface licenceName={name} onAgree={onWaiverAgree} />
+          <GuestWaiverSurface
+            licenceName={defaultName}
+            onAgree={onWaiverAgree}
+          />
         </Container>
       );
     case 'complete':
@@ -53,7 +71,7 @@ export default function Home() {
         <Container>
           <CheckInCompleteSurface
             onDone={() => {
-              setName({ firstName: Empty, lastName: Empty });
+              setDefaultName({ firstName: Empty, lastName: Empty });
               setStep('scan');
             }}
           />
