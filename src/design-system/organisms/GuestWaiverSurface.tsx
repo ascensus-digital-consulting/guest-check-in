@@ -6,18 +6,12 @@ import { Container } from '@/design-system/atoms/layout/Container';
 import { FormField } from '@/design-system/molecules/FormField';
 import { guestWaiverParagraphs } from './waiverText';
 
-export type GuestWaiverSurfaceViewModel = {
-  firstName: string;
-  lastName: string;
-  onFirstNameChange: (value: string) => void;
-  onLastNameChange: (value: string) => void;
-  onAgree: () => void;
-};
-
 export function GuestWaiverSurface({
-  viewModel,
+  licenceName,
+  onAgree,
 }: Readonly<{
-  viewModel: GuestWaiverSurfaceViewModel;
+  licenceName: { firstName: string; lastName: string };
+  onAgree: () => void;
 }>) {
   return (
     <Container>
@@ -29,11 +23,8 @@ export function GuestWaiverSurface({
               {(field) => (
                 <Input
                   {...field}
+                  value={licenceName.firstName}
                   autoComplete="given-name"
-                  onChange={(event) =>
-                    viewModel.onFirstNameChange(event.target.value)
-                  }
-                  value={viewModel.firstName}
                 />
               )}
             </FormField>
@@ -43,11 +34,8 @@ export function GuestWaiverSurface({
               {(field) => (
                 <Input
                   {...field}
+                  value={licenceName.lastName}
                   autoComplete="family-name"
-                  onChange={(event) =>
-                    viewModel.onLastNameChange(event.target.value)
-                  }
-                  value={viewModel.lastName}
                 />
               )}
             </FormField>
@@ -61,7 +49,7 @@ export function GuestWaiverSurface({
           </div>
         </Panel>
         <div className="flex justify-center">
-          <Button type="button" onClick={viewModel.onAgree}>
+          <Button type="button" onClick={onAgree}>
             Agree
           </Button>
         </div>
