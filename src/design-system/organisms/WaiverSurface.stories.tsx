@@ -29,13 +29,13 @@ export const NeedsAgreement: Story = {
     await expect(canvas.queryByLabelText('Phone number')).toBeNull();
     await expect(canvas.queryByRole('checkbox')).toBeNull();
     const firstParagraph = canvas.getByText(
-      'I, Alex Chen, agree to the following terms as a guest of Richmond Rod and Gun Club.',
+      'I agree, as a (daily) shooting activity member of the Richmond Rod & Gun Club and by placing my name below, that I have received, read, and understand the range rules governing the use of this range.',
     );
     const secondParagraph = canvas.getByText(
-      'I understand that participating in shooting sports and being present on club ranges involves inherent risks, including serious bodily injury and death. I voluntarily assume those risks.',
+      'I understand that firing range facilities, firearms, and ammunition are inherently dangerous and can produce serious bodily injury or death. By using these facilities, I am knowingly exposing myself to all known and unknown risks and accept full responsibility for any injury or damage I may suffer or incur. I waive any and all rights I might have or my representatives might have to sue Richmond Rod & Gun Club or its representatives and I agree to indemnify and hold Richmond Rod & Gun Club harmless from any and all such claims including intentional torts, general negligence, premises liability cases and injuries from firearms.',
     );
     const lastParagraph = canvas.getByText(
-      'I have read this waiver, I understand it, and I agree to its terms.',
+      'I understand that firing range facilities, firearms, and ammunition are inherently dangerous and can produce serious bodily injury or death. By using these facilities, I am knowingly exposing myself to all known and unknown risks and accept full responsibility for any injury or damage I may suffer or incur. I waive any and all rights I might have or my representatives might have to sue Richmond Rod & Gun Club or its representatives and I agree to indemnify and hold Richmond Rod & Gun Club harmless from any and all such claims including intentional torts, general negligence, premises liability cases and injuries from firearms.',
     );
     await expect(firstParagraph).toBeVisible();
     await expect(secondParagraph).toBeVisible();
@@ -64,7 +64,7 @@ export const NamedGuest: Story = {
     const canvas = within(canvasElement);
     await expect(
       canvas.getByText(
-        'I, Christopher Marsh, agree to the following terms as a guest of Richmond Rod and Gun Club.',
+        'I agree, as a (daily) shooting activity member of the Richmond Rod & Gun Club and by placing my name below, that I have received, read, and understand the range rules governing the use of this range.',
       ),
     ).toBeVisible();
   },

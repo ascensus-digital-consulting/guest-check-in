@@ -20,7 +20,7 @@ export function WaiverSurface({
       <div className="flex w-full flex-col gap-8">
         <Panel>
           <div className="grid gap-6 text-left text-base">
-            {waiverParagraphs(viewModel.guestName).map((paragraph) => (
+            {waiverParagraphs().map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>

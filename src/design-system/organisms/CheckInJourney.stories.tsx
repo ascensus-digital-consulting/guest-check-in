@@ -133,7 +133,7 @@ export const ScanShowsWaiver: Story = {
     await expect(canvas.getByLabelText('Last name')).toHaveValue('Smith');
     await expect(
       canvas.getByText(
-        'I agree to the following terms as a guest of Richmond Rod and Gun Club.',
+        'I agree, as a (daily) shooting activity member of the Richmond Rod & Gun Club and by placing my name below, that I have received, read, and understand the range rules governing the use of this range.',
       ),
     ).toBeVisible();
     await expect(
