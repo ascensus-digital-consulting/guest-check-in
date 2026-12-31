@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { CheckInCompleteSurface } from './CheckInCompleteSurface';
+import { GuestWaiverSurface } from './GuestWaiverSurface';
 import { ReadingLicenceSurface } from './ReadingLicenceSurface';
-import { WaiverSurface } from './WaiverSurface';
 import { WelcomeSurface } from './WelcomeSurface';
 
 const COMPLETE_TIMEOUT_MS = 10_000;
@@ -35,7 +35,7 @@ export function CheckInJourney({
   const [surface, setSurface] = useState<
     'welcome' | 'reading' | 'waiver' | 'complete'
   >('welcome');
-  const [guestName, setGuestName] = useState<string>();
+  const [guestName, setGuestName] = useState<LicenceName>();
   const [scanError, setScanError] = useState<string>();
   const armedOnce = useRef(false);
   const surfaceRef = useRef(surface);
@@ -52,7 +52,9 @@ export function CheckInJourney({
 
   function handleAgree() {
     if (guestName) {
-      void recordWaiverAgreement?.(guestName);
+      void recordWaiverAgreement?.(
+        `${guestName.firstName} ${guestName.lastName}`,
+      );
     }
     showSurface('complete');
   }
@@ -91,7 +93,7 @@ export function CheckInJourney({
       }
 
       setScanError(undefined);
-      setGuestName(`${name.firstName} ${name.lastName}`);
+      setGuestName(name);
       showSurface('waiver');
     });
   }, [readLicenceName, subscribeToScan]);
@@ -129,9 +131,18 @@ export function CheckInJourney({
 
   if (surface === 'waiver' && guestName) {
     return (
-      <WaiverSurface
+      <GuestWaiverSurface
         viewModel={{
-          guestName,
+          firstName: guestName.firstName,
+          lastName: guestName.lastName,
+          onFirstNameChange: (firstName) =>
+            setGuestName((current) =>
+              current ? { ...current, firstName } : current,
+            ),
+          onLastNameChange: (lastName) =>
+            setGuestName((current) =>
+              current ? { ...current, lastName } : current,
+            ),
           onAgree: handleAgree,
         }}
       />
@@ -142,7 +153,7 @@ export function CheckInJourney({
     return (
       <CheckInCompleteSurface
         viewModel={{
-          guestName,
+          guestName: `${guestName.firstName} ${guestName.lastName}`,
           onDone: handleDone,
         }}
       />

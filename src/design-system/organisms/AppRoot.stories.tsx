@@ -77,11 +77,18 @@ export const ScanShowsWaiver: Story = {
         canvas.getByRole('heading', { name: 'Sign the waiver' }),
       ).toBeVisible();
     });
+    await expect(canvas.getByLabelText('First name')).toHaveValue('Jane');
+    await expect(canvas.getByLabelText('Last name')).toHaveValue('Smith');
     await expect(
       canvas.getByText(
-        'I, Jane Smith, agree to the following terms as a guest of Richmond Rod and Gun Club.',
+        'I agree to the following terms as a guest of Richmond Rod and Gun Club.',
       ),
     ).toBeVisible();
+    await expect(
+      canvas.queryByText(
+        'I, Jane Smith, agree to the following terms as a guest of Richmond Rod and Gun Club.',
+      ),
+    ).toBeNull();
   },
 };
 

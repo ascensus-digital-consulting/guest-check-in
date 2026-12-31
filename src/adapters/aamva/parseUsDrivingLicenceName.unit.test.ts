@@ -6,27 +6,22 @@ import {
   REALISTIC_US_DRIVING_LICENCE_PAYLOAD,
   US_DRIVING_LICENCE_PAYLOAD,
 } from './usDrivingLicence.fixture';
-import { parseUsDrivingLicenceName } from './parseUsDrivingLicence';
+import { parseUsDrivingLicenceName } from './parseUsDrivingLicenceName';
 
 describe('parseUsDrivingLicenceName', () => {
-  it('reads identity fields from a US licence payload', () => {
+  it('reads first and last name from a US licence payload', () => {
     expect(parseUsDrivingLicenceName(US_DRIVING_LICENCE_PAYLOAD)).toEqual({
       firstName: 'Jane',
       lastName: 'Smith',
-      dateOfBirth: '1990-01-15',
-      licenceId: 'D1234567',
     });
   });
 
-  it('reads a realistic AAMVA sample, including middle name', () => {
+  it('reads a realistic AAMVA sample', () => {
     expect(
       parseUsDrivingLicenceName(REALISTIC_US_DRIVING_LICENCE_PAYLOAD),
     ).toEqual({
       firstName: 'Michael',
-      middleName: 'John',
       lastName: 'Sample',
-      dateOfBirth: '1990-03-02',
-      licenceId: 'T64235789',
     });
   });
 
@@ -35,29 +30,21 @@ describe('parseUsDrivingLicenceName', () => {
       parseUsDrivingLicenceName(CONCATENATED_US_DRIVING_LICENCE_PAYLOAD),
     ).toEqual({
       firstName: 'Michael',
-      middleName: 'John',
       lastName: 'Sample',
-      dateOfBirth: '1990-03-02',
-      licenceId: 'T64235789',
     });
   });
 
   it('uses DCT and DAB when DAC and DCS are absent', () => {
     const payload = [
       'ANSI 636000090002DL00410278ZV03190008DL',
-      'DAQD1234567',
       'DABNGUYEN',
       'DCTLINH MAI',
-      'DBB01151990',
       'DCGUSA',
     ].join('\n');
 
     expect(parseUsDrivingLicenceName(payload)).toEqual({
       firstName: 'Linh',
-      middleName: 'Mai',
       lastName: 'Nguyen',
-      dateOfBirth: '1990-01-15',
-      licenceId: 'D1234567',
     });
   });
 
@@ -67,8 +54,6 @@ describe('parseUsDrivingLicenceName', () => {
     expect(parseUsDrivingLicenceName(payload)).toEqual({
       firstName: 'Jane',
       lastName: 'Smith',
-      dateOfBirth: '1990-01-15',
-      licenceId: 'D1234567',
     });
   });
 
@@ -78,8 +63,6 @@ describe('parseUsDrivingLicenceName', () => {
     expect(parseUsDrivingLicenceName(payload)).toEqual({
       firstName: 'Jane',
       lastName: 'Smith',
-      dateOfBirth: '1990-01-15',
-      licenceId: 'D1234567',
     });
   });
 
@@ -96,23 +79,9 @@ describe('parseUsDrivingLicenceName', () => {
   it('rejects a US payload that is missing a last name', () => {
     const payload = [
       'ANSI 636000090002DL00410278ZV03190008DL',
-      'DAQD1234567',
       'DACJANE',
-      'DBB01151990',
       'DCGUSA',
     ].join('\n');
-
-    expect(parseUsDrivingLicenceName(payload)).toBeUndefined();
-  });
-
-  it('rejects a US payload that is missing a date of birth', () => {
-    const payload = US_DRIVING_LICENCE_PAYLOAD.replace('\nDBB01151990', Empty);
-
-    expect(parseUsDrivingLicenceName(payload)).toBeUndefined();
-  });
-
-  it('rejects a US payload that is missing a licence ID', () => {
-    const payload = US_DRIVING_LICENCE_PAYLOAD.replace('\nDAQD1234567', Empty);
 
     expect(parseUsDrivingLicenceName(payload)).toBeUndefined();
   });

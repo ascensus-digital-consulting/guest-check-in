@@ -18,7 +18,7 @@ import * as Stories from './CheckInJourney.stories';
 - Starts on welcome.
 - Owns the current surface and guest name.
 - A scan start on welcome shows `ReadingLicenceSurface`.
-- A readable US licence scan stores the guest name and shows `WaiverSurface`.
+- A readable US licence scan stores the guest name and shows `GuestWaiverSurface`.
 - An unreadable scan returns to welcome with a retry message.
 - Agree shows `CheckInCompleteSurface` with the guest name.
 - Agree may call `recordWaiverAgreement` with the guest name when the page supplies that handler.

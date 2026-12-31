@@ -6,6 +6,8 @@ This document records the owner's MVP scope for guest check-in. Later work may a
 
 ## Required for the MVP
 
+A guest scans a US driving licence. The kiosk reads first name and last name, skips the welcome screen, and shows the waiver with those names in editable fields. The waiver text does not include the guest name. The guest may correct the name, then agrees to the waiver.
+
 A guest completes a waiver on every scan. The MVP waiver agreement records:
 
 - First name

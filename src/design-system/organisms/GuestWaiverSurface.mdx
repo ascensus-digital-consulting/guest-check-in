@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './GuestWaiverSurface.stories';
+
+<Meta of={Stories} />
+
+# GuestWaiverSurface
+
+- **Classification:** organism
+- **Domain:** domain-specific
+- **Reuse scope:** application
+- **Responsibilities:** presentation, layout, interaction
+- **Semantic responsibility:** Presents the guest-facing waiver after a scan, with editable first and last name fields, when the guest must agree before check-in.
+- **States:** needs agreement
+
+## Invariants
+
+- Faces the guest. The guest agrees to the waiver on this surface.
+- Shows first name and last name in separate editable fields. Those fields are pre-populated from the scan and remain editable until Agree.
+- Shows the waiver in a panel. The waiver text does not include the guest name.
+- Separates waiver paragraphs with extra space after each paragraph except the last.
+- Places the Agree control after the waiver, so it is reachable only after the waiver has been available to read.
+- Offers an Agree control. Agree is the agreement. There is no checkbox, email field, or phone field.
+- Composes Container, Heading, FormField, Input, Panel and Button.
+- Fills the iPad landscape canvas.
+
+## Example
+
+```tsx
+<GuestWaiverSurface
+  viewModel={{
+    firstName: 'Christopher',
+    lastName: 'Marsh',
+    onFirstNameChange: () => {},
+    onLastNameChange: () => {},
+    onAgree: () => {},
+  }}
+/>
+```
